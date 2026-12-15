@@ -22,6 +22,88 @@
 @media(max-width:1120px){.sidebar{width:220px}.mainarea{margin-left:220px}.brand{padding:24px 13px}.sidebar nav{padding:0 8px}.content{padding:20px}.topbar{padding:0 20px}.hero{padding:27px}.hero h2{font-size:26px}.hero-circle{width:120px;height:120px}.hero-circle>div{width:94px;height:94px}.hero-circle b{font-size:26px}.dash-grid{grid-template-columns:1fr}.side-panels{grid-template-columns:1fr 1fr}.calendar-layout{grid-template-columns:1fr}.day-panel{min-height:auto}.process-layout{grid-template-columns:236px 1fr}.runs-list{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:880px){.sidebar{width:270px;transform:translateX(-101%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.drawer-backdrop{position:fixed;inset:0;background:#10283985;z-index:22}.mainarea{margin-left:0}.mobile-menu{display:block;border:0;background:none;color:#50667b;font-size:23px;padding:6px 8px}.topbar{padding:0 17px;height:65px}.crumb{display:none}.top-actions{margin-left:auto}.content{padding:22px 16px}.page-heading{align-items:flex-start}.page-heading h1{font-size:23px}.metrics{grid-template-columns:repeat(2,1fr)}.settings-grid{grid-template-columns:1fr}}
 @media(max-width:680px){.content{padding:18px 12px 34px}.page-heading{display:block}.page-heading .page-buttons{margin-top:15px}.page-heading h1{font-size:22px}.hero{padding:23px 20px;min-height:250px}.hero h2{font-size:24px}.hero-circle{width:96px;height:96px}.hero-circle>div{width:76px;height:76px}.hero-circle b{font-size:22px}.hero-circle small{font-size:9px}.hero-actions{flex-wrap:wrap}.hero-actions .btn{font-size:10px;padding:9px 11px}.metrics{gap:9px;margin:12px 0}.metric-card{padding:15px}.metric-value{font-size:27px}.side-panels{grid-template-columns:1fr}.panel{padding:18px 14px}.task-end{gap:4px}.task-end .date-chip{font-size:9px;padding:5px}.calendar-panel{padding:8px}.calendar-grid{gap:2px}.calendar-cell{min-height:67px;border-radius:4px;padding:5px 3px}.calendar-days div{padding:8px}.day-number{font-size:10px}.cal-task{font-size:8px;padding:2px 3px}.cal-task:nth-child(n+3){display:none}.calendar-legend{justify-content:center;gap:9px;font-size:9px}.toolbar{display:grid;grid-template-columns:1fr 1fr}.toolbar .search-field{grid-column:1/-1;max-width:none}.process-layout{grid-template-columns:1fr}.template-scroll{max-height:210px;display:grid;grid-template-columns:1fr 1fr;gap:3px}.template-choice{padding:8px;display:block}.template-choice span{font-size:10px;display:block}.template-choice small{font-size:9px}.template-detail{padding:20px 14px}.template-title-top{display:block}.template-buttons{margin-top:15px;justify-content:start}.template-title-top h2{font-size:20px}.runs-list{grid-template-columns:1fr}.modal-window{max-height:95vh}.modal-body{padding:16px}.modal-header{padding:18px}.form-grid,.edit-step-grid{grid-template-columns:1fr}.modal-footer{flex-wrap:wrap}.login-layout{grid-template-columns:1fr}.login-aside{display:none}.login-form-outer{min-height:100vh}.login-card{max-width:420px}.sync-time{display:none}.hide-mobile{display:none}}
+
+/* Readability update (2026-12-15): CSS only. All data, auth, and application logic unchanged. */
+body{font-size:16px}
+/* Navigation and status */
+.brand strong{font-size:18px}.brand small{font-size:12.5px}
+.side-caption{font-size:11.5px}.side-link{font-size:15px}
+.small-counter{font-size:11.5px}.sidebar-tip strong{font-size:13.5px}.sidebar-tip p{font-size:12.5px;line-height:1.7}
+.sidebar-user b{font-size:13.5px}.sidebar-user small{font-size:12px}
+.crumb,.cloud-state,.sync-time{font-size:12.5px}
+/* Main headings, actions and explanatory text */
+.page-heading h1{font-size:28px}.eyebrow,.hero-eyebrow{font-size:11.5px}
+.page-sub{font-size:14px;line-height:1.65}
+.btn{font-size:14px}.btn-sm{font-size:13px}.text-link,.inline-link{font-size:13px}
+.month-control strong{font-size:14px;min-width:108px}
+.hero h2{font-size:31px}.hero p:not(.hero-eyebrow){font-size:14px;line-height:1.65}
+.hero-circle small{font-size:12.5px}
+.metric-label{font-size:14px}.metric-note{font-size:12.5px}
+.panel-top h3{font-size:18px}.panel-top p{font-size:13px}
+/* Tasks and date alerts */
+.task-row{padding-top:15px;padding-bottom:15px}
+.check-tap{width:22px;height:22px}
+.task-line strong{font-size:14.5px;line-height:1.5}
+.task-meta{font-size:12px;line-height:1.45}
+.tag{font-size:11.5px}.date-chip{font-size:11.5px}
+.info-button{width:20px;height:20px;font-size:12px;line-height:17px}
+.info-pop{font-size:13px;width:290px;line-height:1.65;display:none}
+.info-tip:hover .info-pop,.info-tip:focus-within .info-pop{display:block}
+.preview-step .info-tip{flex:0 0 auto}
+.alert-pill span{font-size:11px;line-height:1.35;text-align:center}
+.alert-task b{font-size:13.5px}.alert-task small{font-size:12px}
+.calm-state{font-size:13px}.preview-step b{font-size:12px}.preview-step span:not(.info-pop){font-size:13.5px;line-height:1.5}
+.full-link{font-size:13.5px}
+.empty-state strong{font-size:16px}.empty-state p{font-size:13px;max-width:320px}
+/* Calendar and task list */
+.calendar-days div{font-size:13px}
+.calendar-cell{min-height:112px}.day-number{font-size:14px}
+.cal-task{font-size:11px}.more-tasks{font-size:11px}.calendar-legend{font-size:12px}
+.day-task strong{font-size:13.5px}
+.toolbar select{font-size:13.5px}.search-field input{font-size:14px}.list-count{font-size:13px}
+/* Workflow and process details */
+.template-choice span{font-size:14px}.template-choice small{font-size:12px}
+.template-title-top h2{font-size:23px}.template-title-top p{font-size:14px}
+.offset-note{font-size:13px}.timeline-date{font-size:12px}
+.timeline-content b{font-size:14px}.timeline-content p{font-size:13px}
+.run-card strong{font-size:14px}.run-card small{font-size:12px}
+/* Settings, login, and editing modals */
+.member-row b{font-size:14px}.member-row small{font-size:12px}
+.setting-note{font-size:13px}.traffic-grid span{font-size:12px}
+.optimization{font-size:12px}.status-table{font-size:13px}
+.login-aside p{font-size:15px}.login-points{font-size:13px}
+.mini-label{font-size:12px}.login-card p{font-size:14px}
+.stacked-form label{font-size:14px}.small-note{font-size:12.5px}
+.modal-header h2{font-size:23px}.modal-header p:last-child{font-size:13px}
+.form-field label{font-size:13.5px}
+.form-field input,.form-field select,.form-field textarea{font-size:14px}
+.read-only{font-size:13.5px}.confirm-check b{font-size:14px}.confirm-check small{font-size:12px}
+.explain-card strong{font-size:14px}.explain-card p{font-size:13px}
+.edit-step-head b{font-size:13px}.edit-step-grid .form-field label{font-size:12px}
+.toast{font-size:14px}
+/* Narrow panels: allow alert labels to wrap instead of being clipped */
+@media(max-width:1350px){.alert-pill span{font-size:10.5px;white-space:normal;min-height:27px}}
+@media(max-width:1120px){.hero h2{font-size:28px}}
+@media(max-width:880px){.page-heading h1{font-size:26px}}
+@media(max-width:680px){
+ .page-heading h1{font-size:25px}.page-sub{font-size:13.5px}
+ .hero{display:flex;flex-direction:column;align-items:stretch;gap:16px;min-height:auto}
+ .hero-chart{align-self:flex-end;position:relative;z-index:1}
+ .hero h2{font-size:26px}.hero p:not(.hero-eyebrow){font-size:13px}
+ .hero-actions .btn{font-size:12px;padding:10px 12px}
+ .alert-pill span{font-size:10.5px;white-space:normal;min-height:27px}
+ .task-end .date-chip{font-size:10.5px;padding:5px 6px}
+ .calendar-cell{min-height:78px}.day-number{font-size:12px}
+ .cal-task{font-size:10px;line-height:1.4;padding:3px}
+ .calendar-legend{font-size:10.5px}
+ .template-choice span{font-size:12.5px}.template-choice small{font-size:10.5px}
+ .panel-top .info-pop{left:0;right:auto;width:min(240px,70vw);transform:translateY(4px)}
+ .panel-top .info-tip:hover .info-pop,.panel-top .info-tip:focus-within .info-pop{transform:translateY(0)}
+ .preview-step .info-pop{left:auto;right:0;width:min(260px,72vw);transform:translateY(4px)}
+ .preview-step .info-tip:hover .info-pop,.preview-step .info-tip:focus-within .info-pop{transform:translateY(0)}
+ .template-title-top h2{font-size:21px}
+ .metric-label{font-size:13px}.metric-note{font-size:12px}
+}
 </style></head><body>
 <div id="app"><div class="boot">LABOR DESK를 불러오는 중입니다…</div></div>
 <script>
