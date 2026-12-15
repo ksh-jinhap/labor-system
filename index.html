@@ -450,7 +450,7 @@ function renderLogin(){
 }
 function sidebar(){
  const links=v3MenuNav();
- return `<aside class="sidebar ${ui.drawer?'open':''}"><div class="brand"><div class="brand-symbol">L<span>.</span></div><div><strong>LABOR DESK</strong><small>노사·노무 운영 시스템</small></div></div><div class="side-caption">WORKSPACE</div><nav>${links}</nav><div class="v3-menu-pin-wrap"><button class="side-link v3-menu-pin ${ui.view==='menus'?'selected':''}" data-action="nav" data-page="menus"><span class="nav-symbol">▣</span><span>메뉴관리</span></button></div><div class="sidebar-bottom"><div class="sidebar-user"><span class="avatar">${esc(currentUserName().slice(0,1))}</span><div class="grow"><b>${esc(currentUserName())}</b><small>${ui.user?.role==='owner'?'관리자':'등록 사용자'}</small></div><button data-action="logout" class="logout" title="로그아웃">⎋</button></div></div></aside>`;
+ return `<aside class="sidebar ${ui.drawer?'open':''}"><div class="brand"><div class="brand-symbol">L<span>.</span></div><div><strong>LABOR DESK</strong><small>노사·노무 운영 시스템</small></div></div><div class="side-caption">WORKSPACE</div><nav>${links}</nav><div class="v3-menu-pin-wrap"><button class="side-link v3-menu-pin ${(v3MenuSelection??ui.view)==='menus'?'selected':''}" data-action="nav" data-page="menus"><span class="nav-symbol">▣</span><span>메뉴관리</span></button></div><div class="sidebar-bottom"><div class="sidebar-user"><span class="avatar">${esc(currentUserName().slice(0,1))}</span><div class="grow"><b>${esc(currentUserName())}</b><small>${ui.user?.role==='owner'?'관리자':'등록 사용자'}</small></div><button data-action="logout" class="logout" title="로그아웃">⎋</button></div></div></aside>`;
 }
 function shell(content){
  return `${sidebar()}${ui.drawer?'<div class="drawer-backdrop" data-action="drawer"></div>':''}<div class="mainarea"><header class="topbar"><button class="mobile-menu" data-action="drawer" aria-label="메뉴">☰</button><div class="crumb">WORKSPACE <span>/</span> ${esc(v3MenuLabel(ui.view))}</div><div class="top-actions">${statusBanner()}<span class="sync-time">${ui.lastSync?'동기화 '+ui.lastSync:'동기화 전'}</span><button class="btn btn-outline btn-sm" data-action="sync" title="다른 사용자의 수정 내용 확인">↻ <span class="hide-mobile">새로고침</span></button></div></header><div class="content">${content}</div></div>${ui.modal?renderModal():''}`;
@@ -564,7 +564,7 @@ async function doMutation(fn,apply,success){
 async function loadSnapshot(force=true){
  if(ui.busy)return false;loading(true);
  try{ui.snapshot=await getSnapshot({force});ui.lastSync=new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date());render();return true;}
- catch(e){if(/승인 여부|승인된 사용자|로그인 시간이 만료|다시 로그인|접근 권한이 없습니다/.test(e.message)){signOut();ui.user=null;ui.snapshot=null;ui.modal=null;v3MenuDraft=null;v3MenuOwner=null;v3Backup=null;v3BackupSelected.clear();historyEntries=[];historyLoaded=false;ui.v3HealthResult=null;render();toast(e.message);return false;}toast(e.message);if(!ui.snapshot)app.innerHTML=`<div class="load-failed"><h2>자료를 불러오지 못했습니다.</h2><p>${esc(e.message)}</p><button class="btn btn-primary" data-action="sync">재시도</button></div>`;return false;}
+ catch(e){if(/승인 여부|승인된 사용자|로그인 시간이 만료|다시 로그인|접근 권한이 없습니다/.test(e.message)){signOut();ui.user=null;ui.snapshot=null;ui.modal=null;v3MenuDraft=null;v3MenuOwner=null;v3MenuSelection=null;v3MenuOpen.clear();v3MenuClosed.clear();v3Backup=null;v3BackupSelected.clear();historyEntries=[];historyLoaded=false;ui.v3HealthResult=null;render();toast(e.message);return false;}toast(e.message);if(!ui.snapshot)app.innerHTML=`<div class="load-failed"><h2>자료를 불러오지 못했습니다.</h2><p>${esc(e.message)}</p><button class="btn btn-primary" data-action="sync">재시도</button></div>`;return false;}
  finally{loading(false);}
 }
 function openTask(id,day){ui.modal={type:'task',id:id||null,day};render();}
@@ -580,7 +580,7 @@ app.addEventListener('click',async event=>{
  if(action==='close-modal'&&event.target.closest('.modal-window')&&target.classList.contains('modal-backdrop'))return;
  if(action==='nav'){navigate(target.dataset.page);return;}
  if(action==='drawer'){ui.drawer=!ui.drawer;render();return;}
- if(action==='logout'){signOut();ui.user=null;ui.snapshot=null;ui.modal=null;v3MenuDraft=null;v3MenuOwner=null;v3MenuOpen.clear();v3MenuClosed.clear();v3Backup=null;v3BackupSelected.clear();historyEntries=[];historyLoaded=false;ui.v3HealthResult=null;render();return;}
+ if(action==='logout'){signOut();ui.user=null;ui.snapshot=null;ui.modal=null;v3MenuDraft=null;v3MenuOwner=null;v3MenuSelection=null;v3MenuOpen.clear();v3MenuClosed.clear();v3Backup=null;v3BackupSelected.clear();historyEntries=[];historyLoaded=false;ui.v3HealthResult=null;render();return;}
  if(action==='sync'){if(await loadSnapshot(false))toast('최신 데이터로 동기화했습니다.');return;}
  if(action==='month-prev'||action==='month-next'){ui.month=monthShift(ui.month,action==='month-prev'?-1:1);ui.day=`${ui.month}-01`;render();return;}
  if(action==='see-2027'){ui.month='2027-01';render();return;}
@@ -671,7 +671,7 @@ app.addEventListener('change',event=>{
    const t=get('templates',event.target.value);const input=document.querySelector('#start-form input[name="title"]');if(t&&input)input.value=t.title;
  }
 });
-window.addEventListener('hashchange',()=>{const page=location.hash.replace('#/','');if(TABS[page]){ui.view=page;render();}});
+window.addEventListener('hashchange',()=>{const page=location.hash.replace('#/','');if(TABS[page]){v3MenuSelectPath(v3MenuItems(),page,true);ui.view=page;render();}});
 let lastFocusCheck=0;
 window.addEventListener('focus',async()=>{
  if(!isCloud||!ui.user||!ui.snapshot||ui.busy||ui.modal||ui.view==='menus'&&v3MenuDraft||Date.now()-lastFocusCheck<300000)return;
@@ -1001,7 +1001,7 @@ const V3_COLS='id,kind,title,category,status,due_date,owner_id,payload,version,c
 const V3_BACKUP_TABLES={templates:'process_templates',steps:'template_steps',rules:'labor_recurring_rules',runs:'process_runs',tasks:'tasks',holidays:'labor_holidays',meetings:'labor_council_meetings',cases:'labor_bargaining_cases',agendas:'labor_council_agendas',events:'labor_bargaining_events',records:V3_TABLE};
 const V3_BACKUP_NAMES={templates:'프로세스 양식',steps:'프로세스 단계',rules:'반복 규칙',runs:'프로세스 실행',tasks:'업무',holidays:'휴무일',meetings:'노사협의회',cases:'교섭 건',agendas:'협의회 안건',events:'교섭 일정',records:'3.0 관리자료'};
 const V3_LINK_NAMES={tasks:'업무',runs:'프로세스 실행',meetings:'노사협의회',agendas:'협의회 안건',cases:'교섭 건',events:'교섭 일정',records:'3.0 관리자료'};
-let v3Ready=!isCloud,v3Error='',v3MenuDraft=null,v3MenuBaseId=null,v3MenuBaseVersion=0,v3MenuOpen=new Set(),v3MenuClosed=new Set(),v3MenuOwner=null,v3Backup=null,v3BackupSelected=new Set(),v3HistoryOffset=0,v3HistoryRows=0;
+let v3Ready=!isCloud,v3Error='',v3MenuDraft=null,v3MenuBaseId=null,v3MenuBaseVersion=0,v3MenuOpen=new Set(),v3MenuClosed=new Set(),v3MenuSelection=null,v3MenuOwner=null,v3Backup=null,v3BackupSelected=new Set(),v3HistoryOffset=0,v3HistoryRows=0;
 ui.v3Year=Number(todaySeoul().slice(0,4));if(ui.v3Year===2026)ui.v3Year=2027;
 ui.v3ReportPeriod='month';ui.v3ReportMonth=ui.v3Year+'-01';ui.v3ReportQuarter=1;ui.v3ReportSamples=false;ui.v3RecordStatus='all';ui.v3RecordQuery='';ui.v3IssueCase='all';ui.v3HealthResult=null;ui.v3HistoryQuery='';ui.v3HistoryFrom='';ui.v3HistoryTo='';
 function v3Rows(kind){return (ui.snapshot?.records||[]).filter(r=>!kind||r.kind===kind);}
@@ -1095,13 +1095,14 @@ function v3Depth(list,id){let n=list.find(x=>x.id===id),d=0;while(n?.parent&&d<5
 function v3MenuItems(){return v3Ready?v3Menu():Object.entries(TABS).filter(([id])=>!Object.hasOwn(V3_TABS,id)).map(([id,label],i)=>({id,label,parent:'',order:i,hidden:false,group:false}));}
 // Accordion: preserve only the selected branch and its ancestors, never the old active branch.
 function v3MenuSelectPath(list,id,includeSelf){
+ v3MenuSelection=id;
  const path=new Set();let n=list.find(x=>x.id===id);
  if(n&&!includeSelf)n=list.find(x=>x.id===n.parent);
  while(n&&!path.has(n.id)){path.add(n.id);n=list.find(x=>x.id===n.parent);}
  v3MenuOpen.clear();v3MenuClosed.clear();
  for(const item of list){if(path.has(item.id))v3MenuOpen.add(item.id);else v3MenuClosed.add(item.id);}
 }
-function v3MenuNav(){const list=v3MenuItems(),show=(parent,depth=0)=>v3Children(list,parent).filter(n=>!n.hidden).map(n=>{const children=v3Children(list,n.id).filter(c=>!c.hidden),active=v3Subtree(list,n.id).has(ui.view),expanded=v3MenuOpen.has(n.id)||(!v3MenuClosed.has(n.id)&&active);const suffix=n.id==='tasks'?`<span class="small-counter">${xList('tasks').filter(t=>pending(t)&&confirmed(t)).length}</span>`:'';return `<div class="v3-nav-item" style="--depth:${depth}"><div class="v3-nav-row">${n.group?`<button class="side-link v3-nav-group ${active?'v3-active-group':''}" data-action="v3-toggle-menu" data-id="${k(n.id)}" aria-expanded="${expanded}"><span class="nav-symbol">${depth===0?'▣':'▸'}</span><span class="v3-nav-label">${esc(n.label)}</span><span class="v3-chevron">${expanded?'⌄':'›'}</span></button>`:`<button class="side-link ${ui.view===n.id?'selected':''}" data-action="nav" data-page="${n.id}"><span class="nav-symbol">${depth===0?'▣':(icon[n.id]||'◇')}</span><span class="v3-nav-label">${esc(n.label)}</span>${suffix}</button>${children.length?`<button class="v3-nav-expand" aria-label="하위메뉴 ${expanded?'접기':'펼치기'}" aria-expanded="${expanded}" data-action="v3-toggle-menu" data-id="${k(n.id)}">${expanded?'⌄':'›'}</button>`:''}`}</div>${children.length&&expanded?show(n.id,depth+1):''}</div>`;}).join('');return show('');}
+function v3MenuNav(){const list=v3MenuItems(),show=(parent,depth=0)=>v3Children(list,parent).filter(n=>!n.hidden).map(n=>{const children=v3Children(list,n.id).filter(c=>!c.hidden),active=v3Subtree(list,n.id).has(v3MenuSelection??ui.view),selected=n.id===(v3MenuSelection??ui.view)||(depth===0&&active),expanded=v3MenuOpen.has(n.id)||(!v3MenuClosed.has(n.id)&&active);const suffix=n.id==='tasks'?`<span class="small-counter">${xList('tasks').filter(t=>pending(t)&&confirmed(t)).length}</span>`:'';return `<div class="v3-nav-item" style="--depth:${depth}"><div class="v3-nav-row">${n.group?`<button class="side-link v3-nav-group ${selected?'selected':active?'v3-active-group':''}" data-action="v3-toggle-menu" data-id="${k(n.id)}" aria-expanded="${expanded}"><span class="nav-symbol">${depth===0?'▣':'▸'}</span><span class="v3-nav-label">${esc(n.label)}</span><span class="v3-chevron">${expanded?'⌄':'›'}</span></button>`:`<button class="side-link ${selected?'selected':''}" data-action="nav" data-page="${n.id}"><span class="nav-symbol">${depth===0?'▣':(icon[n.id]||'◇')}</span><span class="v3-nav-label">${esc(n.label)}</span>${suffix}</button>${children.length?`<button class="v3-nav-expand" aria-label="하위메뉴 ${expanded?'접기':'펼치기'}" aria-expanded="${expanded}" data-action="v3-toggle-menu" data-id="${k(n.id)}">${expanded?'⌄':'›'}</button>`:''}`}</div>${children.length&&expanded?show(n.id,depth+1):''}</div>`;}).join('');return show('');}
 function v3MenuLabel(id){return id==='menus'?'메뉴관리':v3MenuItems().find(n=>n.id===id)?.label||TABS[id]||TABS.dashboard;}
 function v3MenuDraftEnsure(){const owner=String(ui.user?.user_id||'');if(v3MenuOwner!==owner){v3MenuDraft=null;v3MenuOwner=owner;v3MenuOpen.clear();v3MenuClosed.clear();}if(!v3MenuDraft){v3MenuDraft=clone(v3Menu());v3MenuBaseId=v3MenuRow()?.id||null;v3MenuBaseVersion=v3MenuRow()?.version||0;}return v3MenuDraft;}
 function v3MenuFormRow(n,list){const blocked=v3Subtree(list,n.id),available=list.filter(x=>!blocked.has(x.id)&&v3Depth(list,x.id)<3);return `<div class="v3-menu-edit-row" data-node="${esc(n.id)}" style="--menu-depth:${v3Depth(list,n.id)}"><div><b>${n.group?'그룹':'기능'} · ${esc(n.group?'사용자 그룹':TABS[n.id])}</b><input aria-label="메뉴 표시명" data-menu-field="label" maxlength="45" value="${esc(n.label)}"></div><div><label>상위 메뉴</label><select data-menu-field="parent"><option value="">최상위 메뉴</option>${available.map(x=>`<option value="${esc(x.id)}" ${n.parent===x.id?'selected':''}>${esc('　'.repeat(v3Depth(list,x.id))+x.label)}</option>`).join('')}</select></div><label class="v3-check"><input type="checkbox" data-menu-field="hidden" ${n.hidden?'':'checked'}> 표시</label><div class="v3-menu-moves">${button('↑','v3-menu-up',`data-id="${k(n.id)}" title="같은 상위 메뉴 내 위로"`,'btn btn-outline btn-sm')}${button('↓','v3-menu-down',`data-id="${k(n.id)}" title="같은 상위 메뉴 내 아래로"`,'btn btn-outline btn-sm')}${n.group?button('삭제','v3-menu-remove',`data-id="${k(n.id)}"`,'btn btn-danger-outline btn-sm'):''}</div></div>`;}
@@ -1141,7 +1142,7 @@ app.addEventListener('click',async event=>{
  if(!act.startsWith('v3-'))return;
  if(act==='v3-reconnect'){await loadSnapshot(true);return;}
  if(!v3Ready&&act!=='v3-toggle-menu'){toast('먼저 04_labor_desk_v3.sql을 적용하세요.');return;}
- if(act==='v3-toggle-menu'){const list=v3MenuItems(),open=v3MenuOpen.has(id)||(!v3MenuClosed.has(id)&&v3Subtree(list,id).has(ui.view));v3MenuSelectPath(list,id,!open);render();return;}
+ if(act==='v3-toggle-menu'){const list=v3MenuItems(),open=v3MenuOpen.has(id)||(!v3MenuClosed.has(id)&&v3Subtree(list,id).has(v3MenuSelection??ui.view));v3MenuSelectPath(list,id,!open);render();return;}
  if(act==='v3-add-record'){ui.modal={type:'v3-record',kind:el.dataset.kind};render();return;}
  if(act==='v3-edit-record'){const r=v3Get(id);if(!r||r.kind==='menu'){toast('관리자료를 찾을 수 없습니다.');return;}ui.modal={type:'v3-record',kind:r.kind,id};render();return;}
  if(act==='v3-add-log'){ui.modal={type:'v3-record',kind:'issue_log',parent:id};render();return;}
