@@ -492,7 +492,7 @@ function renderCalendar(){
   return `<button class="calendar-cell ${date===todaySeoul()?'today':''} ${date===ui.day?'picked':''}" data-action="pick-day" data-day="${date}"><span class="day-number">${Number(date.slice(-2))}</span>${ts.slice(0,2).map(t=>`<span class="cal-task ${t.status==='done'?'is-done':''} ${t.is_sample?'is-sample':''}"><i></i>${esc(t.title)}</span>`).join('')}${ts.length>2?`<span class="more-tasks">+${ts.length-2}건 더보기</span>`:''}${extra?`<span class="x-day-external">협의회·교섭 ${extra}건</span>`:''}${v3Count?`<span class="v3-calendar-mark">관리 일정 ${v3Count}건</span>`:''}</button>`;
  }).join('');
  const picked=byDate.get(ui.day)||[];
- return `${pageTitle('월간 업무 달력','월별 업무를 확인하고 날짜를 눌러 세부 내용을 수정할 수 있습니다.',`${button('＋ 일정 등록','new-task','','btn btn-outline')}${control}`)}<div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-days">${['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('')}</div><div class="calendar-grid">${cells}</div><div class="calendar-legend"><span><i class="leg green"></i> 확정 일정</span><span><i class="leg amber"></i> 권장 예시</span><span><i class="leg grey"></i> 완료</span></div></section><aside class="panel day-panel"><div class="panel-top"><div><h3>${dateLong(ui.day)}</h3><p>선택한 날짜의 업무 ${picked.length}건</p></div></div>${picked.length?picked.map(t=>`<button class="day-task" data-action="edit-task" data-id="${k(t.id)}"><strong>${esc(t.title)}</strong><span>${tag(STATUS[t.status],t.status==='done'?'green':'muted')}${t.is_sample?tag('예시','amber'):''}</span></button>`).join(''):`<div class="calm-state">선택한 날짜에 업무가 없습니다.</div>`}<div class="new-day">${button('＋ 이 날짜에 업무 추가','new-task',`data-day="${ui.day}"`,'btn btn-primary full')}</div>${renderExtraDay(ui.day)}${v3Ready?v3CalendarDay(ui.day):''}</aside></div>`;
+ return `${pageTitle('월간 업무 달력','월별 업무를 확인하고 날짜를 눌러 세부 내용을 수정할 수 있습니다.',`${button('＋ 일정 등록','new-task','','btn btn-outline')}${control}`)}<div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-days">${['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('')}</div><div class="calendar-grid">${cells}</div><div class="calendar-legend"><span><i class="leg green"></i> 확정 일정</span><span><i class="leg amber"></i> 권장 예시</span><span><i class="leg grey"></i> 완료</span></div></section><aside class="panel day-panel">${!ui.day?`<div class="panel-top"><div><h3>날짜 선택</h3><p>달력에서 날짜를 선택하세요.</p></div></div><div class="calm-state">선택된 날짜가 없습니다.</div>`:`<div class="panel-top"><div><h3>${dateLong(ui.day)}</h3><p>선택한 날짜의 업무 ${picked.length}건</p></div></div>${picked.length?picked.map(t=>`<button class="day-task" data-action="edit-task" data-id="${k(t.id)}"><strong>${esc(t.title)}</strong><span>${tag(STATUS[t.status],t.status==='done'?'green':'muted')}${t.is_sample?tag('예시','amber'):''}</span></button>`).join(''):`<div class="calm-state">선택한 날짜에 업무가 없습니다.</div>`}<div class="new-day">${button('＋ 이 날짜에 업무 추가','new-task',`data-day="${ui.day}"`,'btn btn-primary full')}</div>${renderExtraDay(ui.day)}${v3Ready?v3CalendarDay(ui.day):''}`}</aside></div>`;
 }
 function renderTaskPage(){
  const cats=Array.from(new Set(ui.snapshot.tasks.map(x=>x.category))).sort();
@@ -571,7 +571,7 @@ function openTask(id,day){ui.modal={type:'task',id:id||null,day};render();}
 function toTaskPayload(form){const f=new FormData(form);return {
  title:String(f.get('title')||'').trim(),due_date:String(f.get('due_date')||''),category:String(f.get('category')||'').trim(),description:String(f.get('description')||'').trim(),
  status:String(f.get('status')||'todo'),priority:String(f.get('priority')||'normal'),owner_id:f.get('owner_id')||null,is_sample:!f.has('confirmed')};}
-function navigate(view){v3MenuSelectPath(v3MenuItems(),view,true);if(ui.view!==view){ui.v3RecordStatus='all';ui.v3RecordQuery='';ui.v3IssueCase='all';}ui.view=view;ui.drawer=false;history.replaceState(null,'',`#/${view}`);render();}
+function navigate(view,keepCalendarMonth=false){if(view==='calendar'){if(!keepCalendarMonth)ui.month=monthNow();ui.day=ui.month===monthNow()?todaySeoul():null;}v3MenuSelectPath(v3MenuItems(),view,true);if(ui.view!==view){ui.v3RecordStatus='all';ui.v3RecordQuery='';ui.v3IssueCase='all';}ui.view=view;ui.drawer=false;history.replaceState(null,'',`#/${view}`);render();}
 
 app.addEventListener('click',async event=>{
  const target=event.target.closest('[data-action]');if(!target)return;
@@ -582,8 +582,8 @@ app.addEventListener('click',async event=>{
  if(action==='drawer'){ui.drawer=!ui.drawer;render();return;}
  if(action==='logout'){signOut();ui.user=null;ui.snapshot=null;ui.modal=null;v3MenuDraft=null;v3MenuOwner=null;v3MenuSelection=null;v3MenuOpen.clear();v3MenuClosed.clear();v3Backup=null;v3BackupSelected.clear();historyEntries=[];historyLoaded=false;ui.v3HealthResult=null;render();return;}
  if(action==='sync'){if(await loadSnapshot(false))toast('최신 데이터로 동기화했습니다.');return;}
- if(action==='month-prev'||action==='month-next'){ui.month=monthShift(ui.month,action==='month-prev'?-1:1);ui.day=`${ui.month}-01`;render();return;}
- if(action==='see-2027'){ui.month='2027-01';render();return;}
+ if(action==='month-prev'||action==='month-next'){ui.month=monthShift(ui.month,action==='month-prev'?-1:1);ui.day=ui.month===monthNow()?todaySeoul():null;render();return;}
+ if(action==='see-2027'){ui.month='2027-01';ui.day=ui.month===monthNow()?todaySeoul():null;render();return;}
  if(action==='alert-filter'){ui.alert=target.dataset.filter;render();return;}
  if(action==='pick-day'){ui.day=target.dataset.day;render();return;}
  if(action==='new-task'){openTask(null,target.dataset.day||null);return;}
@@ -671,7 +671,7 @@ app.addEventListener('change',event=>{
    const t=get('templates',event.target.value);const input=document.querySelector('#start-form input[name="title"]');if(t&&input)input.value=t.title;
  }
 });
-window.addEventListener('hashchange',()=>{const page=location.hash.replace('#/','');if(TABS[page]){v3MenuSelectPath(v3MenuItems(),page,true);ui.view=page;render();}});
+window.addEventListener('hashchange',()=>{const page=location.hash.replace('#/','');if(TABS[page]){v3MenuSelectPath(v3MenuItems(),page,true);if(page==='calendar'){ui.month=monthNow();ui.day=todaySeoul();}ui.view=page;render();}});
 let lastFocusCheck=0;
 window.addEventListener('focus',async()=>{
  if(!isCloud||!ui.user||!ui.snapshot||ui.busy||ui.modal||ui.view==='menus'&&v3MenuDraft||Date.now()-lastFocusCheck<300000)return;
@@ -1149,7 +1149,7 @@ app.addEventListener('click',async event=>{
  if(act==='v3-delete-record'){const old=v3Get(id);if(!old||old.kind==='menu')return;if(old.kind==='issue'&&v3Rows('issue_log').some(r=>r.payload?.issue_id===id)){toast('회차 기록을 먼저 정리하세요. 기록은 자동 삭제하지 않습니다.');return;}if(!confirm(`'${old.title}' 자료를 삭제할까요?`))return;await doMutation(()=>v3RemoveRecord(old),()=>{ui.snapshot.records=v3Rows().filter(r=>r.id!==id);ui.modal=null;},'자료를 삭제했습니다.');return;}
  if(act==='v3-open-linked'){v3OpenLinked(el.dataset.link);return;}
  if(act==='v3-year-prev'||act==='v3-year-next'){ui.v3Year=Math.max(2025,Math.min(2045,ui.v3Year+(act==='v3-year-prev'?-1:1)));render();return;}
- if(act==='v3-road-month'){ui.month=`${ui.v3Year}-${el.dataset.month}`;ui.day=ui.month+'-01';navigate('calendar');return;}
+ if(act==='v3-road-month'){ui.month=`${ui.v3Year}-${el.dataset.month}`;navigate('calendar',true);return;}
  if(act==='v3-report-xlsx'){try{v3ExportReport();toast('엑셀 보고서를 내려받았습니다.');}catch(e){toast('보고서 생성 실패: '+e.message);}return;}
  if(act==='v3-print'){window.print();return;}
  if(act==='v3-menu-add'){const list=v3MenuDraftEnsure();if(list.filter(n=>n.group).length>=30){toast('그룹은 최대 30개까지 만들 수 있습니다.');return;}list.push({id:'grp-'+crypto.randomUUID(),label:'새 메뉴 그룹',parent:'',order:Math.max(0,...v3Children(list,'').map(n=>n.order))+10,hidden:false,group:true});render();return;}
