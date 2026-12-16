@@ -379,20 +379,23 @@ async function removeTemplate(template){
  return deleteOne('process_templates',template.id,template.version);
 }
 async function startProcess(template,title,target,templateSteps,adjust=true){
+ target=adjustWorkDate(target);
  if(!isCloud)return demoMutation(d=>{
   const run={id:crypto.randomUUID(),template_id:template.id,title:title||template.title,target_date:target,status:'open',version:1,updated_at:new Date().toISOString(),created_at:new Date().toISOString()};
   d.runs.push(run);
-  const tasks=(templateSteps||[]).map(s=>({id:crypto.randomUUID(),run_id:run.id,template_step_id:s.id,title:s.title,description:s.description,category:template.category,due_date:adjust?adjustWorkDate(addDays(target,s.offset_days),s.offset_days<0?'previous':s.offset_days>0?'next':'none'):addDays(target,s.offset_days),status:'todo',priority:'normal',is_sample:false,owner_id:null,version:1}));
+  const tasks=(templateSteps||[]).map(s=>({id:crypto.randomUUID(),run_id:run.id,template_step_id:s.id,title:s.title,description:s.description,category:template.category,due_date:adjustWorkDate(addDays(target,s.offset_days)),status:'todo',priority:'normal',is_sample:false,owner_id:null,version:1}));
   d.tasks.push(...tasks);return {run,tasks};
  });
- return featureReady?request('/rest/v1/rpc/start_labor_process_v2',{method:'POST',body:{p_template_id:template.id,p_title:title||template.title,p_target_date:target,p_adjust:adjust}}):request('/rest/v1/rpc/start_labor_process',{method:'POST',body:{p_template_id:template.id,p_title:title||template.title,p_target_date:target}});
+ if(!featureReady)throw new Error('공휴일 기능 연결을 확인하세요.');
+ return featureReady?request('/rest/v1/rpc/start_labor_process_v2',{method:'POST',body:{p_template_id:template.id,p_title:title||template.title,p_target_date:target,p_adjust:true}}):request('/rest/v1/rpc/start_labor_process',{method:'POST',body:{p_template_id:template.id,p_title:title||template.title,p_target_date:target}});
 }
 async function updateRun(run,fields,shiftTasks){
+ if(fields.target_date!==run.target_date)fields={...fields,target_date:adjustWorkDate(fields.target_date)};
  if(!isCloud)return demoMutation(d=>{
   const old=d.runs.find(r=>r.id===run.id);if(!old||old.version!==run.version)throw new Error('다른 변경이 있습니다.');
   const delta=(new Date(fields.target_date+'T12:00:00Z')-new Date(old.target_date+'T12:00:00Z'))/86400000;
   Object.assign(old,fields,{version:old.version+1,updated_at:new Date().toISOString()});
-  if(shiftTasks&&delta!==0)for(const t of d.tasks.filter(x=>x.run_id===run.id&&x.status!=='done')){t.due_date=addDays(t.due_date,delta);t.version++;}
+  if(shiftTasks&&delta!==0)for(const t of d.tasks.filter(x=>x.run_id===run.id&&x.status!=='done')){t.due_date=adjustWorkDate(addDays(t.due_date,delta));t.version++;}
   return {run:structuredClone(old),tasks:d.tasks.filter(t=>t.run_id===run.id).map(x=>structuredClone(x))};
  });
  return request('/rest/v1/rpc/update_labor_run',{method:'POST',body:{p_id:run.id,p_expected_version:run.version,p_title:fields.title,p_target_date:fields.target_date,p_status:fields.status,p_shift_tasks:shiftTasks}});
@@ -531,7 +534,7 @@ function renderModal(){
   content=`<form id="task-form" class="modal-form"><div class="form-field span-all"><label>업무명 <span class="req">*</span></label><input name="title" required maxlength="160" value="${esc(t?.title||'')}" placeholder="예: 2분기 노사협의회 개최" /></div><div class="form-grid"><div class="form-field"><label>마감일 <span class="req">*</span></label><input type="date" name="due_date" value="${esc(current)}" required/></div><div class="form-field"><label>업무 분류 ${tooltip('금속노조/교섭/노사협의회 등 원하는 분류를 선택하거나 새 분류를 입력할 수 있습니다.')}</label><input name="category" list="category-options" value="${esc(category)}" required/><datalist id="category-options">${CATEGORIES.map(c=>`<option value="${esc(c)}"></option>`).join('')}</datalist></div><div class="form-field"><label>진행 상태</label><select name="status">${Object.entries(STATUS).map(([id,label])=>`<option value="${id}" ${t?.status===id?'selected':''}>${label}</option>`).join('')}</select></div><div class="form-field"><label>우선순위</label><select name="priority">${Object.entries(PRIORITY).map(([id,label])=>`<option value="${id}" ${(t?.priority||'normal')===id?'selected':''}>${label}</option>`).join('')}</select></div><div class="form-field span-all"><label>담당자</label><select name="owner_id"><option value="">담당자 미지정</option>${ui.snapshot.members.map(m=>`<option value="${esc(m.user_id)}" ${t?.owner_id===m.user_id?'selected':''}>${esc(m.display_name)}</option>`).join('')}</select></div></div><div class="form-field"><label>설명 / 준비내용 ${tooltip('이 내용은 업무 오른쪽 동그라미 느낌표에 마우스를 올리거나 눌렀을 때 표시됩니다.')}</label><textarea name="description" rows="4" placeholder="업무의 목적, 필요한 자료, 진행 방법, 법정 기한 등을 기재하세요.">${esc(t?.description||'')}</textarea></div><label class="confirm-check"><input type="checkbox" name="confirmed" ${!t?.is_sample?'checked':''} /><span><b>확정 일정으로 등록</b><small>선택하면 1·3·7·30일 마감 알림에 포함됩니다.</small></span></label><div class="modal-footer">${t?button('삭제','delete-task',`data-id="${k(t.id)}"`,'btn btn-danger-outline'):''}<span class="fill-space"></span><button class="btn btn-outline" data-action="close-modal" type="button">취소</button><button class="btn btn-primary" type="submit">${t?'변경 저장':'업무 등록'} →</button></div></form>`;
  }else if(type==='start'){
   const t=get('templates',ui.modal.templateId)||ui.snapshot.templates[0];title='프로세스 실행';subtitle='기준일을 선택하면 모든 세부업무가 자동 생성됩니다.';
-  content=`<form id="start-form" class="modal-form"><div class="form-field"><label>업무 프로세스</label><select name="template_id" required>${ui.snapshot.templates.map(x=>`<option value="${esc(x.id)}" ${x.id===t?.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div><div class="form-field"><label>실행명</label><input name="title" value="${esc(t?.title||'')}" maxlength="150" required /></div><div class="form-field"><label>기준일 (D-day) ${tooltip('예: 2027년 6월 18일에 노사협의회를 개최하면 D-7은 6월 11일로 자동 설정됩니다.')}</label><input type="date" name="target_date" value="${esc(ui.modal.target||todaySeoul())}" required/></div><label class="confirm-check"><input type="checkbox" name="adjust_business" ${featureReady?'checked':''} ${!featureReady?'disabled':''}/><span><b>준비·후속 업무일의 주말·공휴일 자동 조정 ${tooltip('D- 사전 준비업무는 앞선 근무일, D+ 후속업무는 다음 근무일로 이동합니다. 개최일(D-day)은 그대로 둡니다. 기존 일정과 법정 기한은 직접 확인하세요.')}</b><small>공휴일은 '반복 일정 · 휴일'에서 직접 수정할 수 있습니다.</small></span></label><div class="explain-card"><strong>생성되는 업무 안내</strong><p>프로세스 단계별 마감일을 자동 계산해 업무 목록에 등록합니다. 생성한 업무는 모두 확정 일정으로 처리되며 개별 수정할 수 있습니다.</p></div><div class="modal-footer"><span class="fill-space"></span><button type="button" class="btn btn-outline" data-action="close-modal">취소</button><button class="btn btn-primary" type="submit">프로세스 시작 →</button></div></form>`;
+  content=`<form id="start-form" class="modal-form"><div class="form-field"><label>업무 프로세스</label><select name="template_id" required>${ui.snapshot.templates.map(x=>`<option value="${esc(x.id)}" ${x.id===t?.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div><div class="form-field"><label>실행명</label><input name="title" value="${esc(t?.title||'')}" maxlength="150" required /></div><div class="form-field"><label>기준일 (D-day) ${tooltip('예: 2027년 6월 18일에 노사협의회를 개최하면 D-7은 6월 11일로 자동 설정됩니다.')}</label><input type="date" name="target_date" value="${esc(ui.modal.target||todaySeoul())}" required/></div><label class="confirm-check"><input type="checkbox" name="adjust_business" checked disabled/><span><b>준비·후속 업무일의 주말·공휴일 자동 조정 ${tooltip('기준일과 모든 단계는 토요일 이전 영업일, 일요일 및 등록 공휴일 다음 영업일로 자동 조정합니다. 공휴일이 토요일과 겹치면 공휴일 기준을 우선합니다. 법정 기한은 직접 확인하세요.')}</b><small>공휴일은 '반복 일정 · 휴일'에서 직접 수정할 수 있습니다.</small></span></label><div class="explain-card"><strong>생성되는 업무 안내</strong><p>프로세스 단계별 마감일을 자동 계산해 업무 목록에 등록합니다. 생성한 업무는 모두 확정 일정으로 처리되며 개별 수정할 수 있습니다.</p></div><div class="modal-footer"><span class="fill-space"></span><button type="button" class="btn btn-outline" data-action="close-modal">취소</button><button class="btn btn-primary" type="submit">프로세스 시작 →</button></div></form>`;
  }else if(type==='template'){
   const t=ui.modal.id?get('templates',ui.modal.id):null;
   title=t?'프로세스 편집':'새 프로세스 만들기';subtitle='단계를 추가·삭제하고, D-day 기준 날짜 차이를 직접 입력할 수 있습니다.';
@@ -653,7 +656,7 @@ app.addEventListener('submit',async event=>{
  if(form.id==='start-form'){
   const f=new FormData(form),t=get('templates',String(f.get('template_id')));if(!t)return;
   const title=String(f.get('title')||t.title),target=String(f.get('target_date'));
-  await doMutation(()=>startProcess(t,title,target,ui.snapshot.steps.filter(s=>s.template_id===t.id),f.has('adjust_business')),r=>{
+  await doMutation(()=>startProcess(t,title,target,ui.snapshot.steps.filter(s=>s.template_id===t.id),true),r=>{
    ui.snapshot.runs=[...ui.snapshot.runs,r.run];ui.snapshot.tasks=[...ui.snapshot.tasks,...r.tasks];ui.modal={type:'run',id:r.run.id};
   },'프로세스 단계가 자동 등록되었습니다.');return;
  }
@@ -705,15 +708,16 @@ function xGet(collection,id){return (ui.snapshot?.[collection]||[]).find(v=>Stri
 function xList(collection){return ui.snapshot?.[collection]||[];}
 function isValidDateText(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''))&&isoDate(dateUTC(s))===s;}
 function xHolidaySet(){return new Set(xList('holidays').filter(h=>h.is_active).map(h=>h.off_date));}
-function adjustWorkDate(date,mode='previous'){
- if(!isValidDateText(date)||mode==='none')return date;
+function adjustWorkDate(date,mode='auto'){
+ if(!isValidDateText(date))return date;
  const days=xHolidaySet();let d=date;
- for(let i=0;i<20;i++){
+ const inc=!days.has(d)&&dateUTC(d).getUTCDay()===6?-1:1;
+ for(let i=0;i<366;i++){
   const wd=dateUTC(d).getUTCDay();
   if(wd!==0&&wd!==6&&!days.has(d))return d;
-  d=addDays(d,mode==='next'?1:-1);
+  d=addDays(d,inc);
  }
- throw new Error('휴무일 조정 실패: 20일 이상 연속 휴무');
+ throw new Error('휴무일 조정 실패');
 }
 function xMonthDate(year,month,day){const last=new Date(Date.UTC(year,month,0)).getUTCDate();return `${year}-${String(month).padStart(2,'0')}-${String(Math.min(Number(day),last)).padStart(2,'0')}`;}
 function xRepeatDates(rule,year){
@@ -768,7 +772,7 @@ function xTextField(label,name,value='',rows=3){return `<div class="form-field">
 function xModal(title,subtitle,body){return `<div class="modal-backdrop" data-action="close-modal"><div class="modal-window x-wide" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modal-header"><div><p class="eyebrow">LABOR DESK / EXTENSIONS</p><h2>${esc(title)}</h2><p>${esc(subtitle)}</p></div><button class="modal-close" data-action="close-modal" aria-label="닫기">×</button></div><div class="modal-body">${body}</div></div></div>`;}
 function xFooter(formName,old,delAction){return `<div class="modal-footer">${old?button('삭제',delAction,`data-id="${k(old.id)}"`,'btn btn-danger-outline'):''}<span class="fill-space"></span><button type="button" class="btn btn-outline" data-action="close-modal">취소</button><button form="${formName}" type="submit" class="btn btn-primary">${old?'변경 저장':'등록하기'}</button></div>`;}
 const FREQ={yearly:'매년 1회',quarterly:'분기마다',monthly:'매월'};
-const DAY_MODE={none:'변경하지 않음',previous:'앞선 영업일',next:'다음 영업일'};
+const DAY_MODE={none:'자동 조정',previous:'자동 조정',next:'자동 조정'};
 const AGENDA_STATUS={open:'미진행',working:'진행 중',resolved:'이행 완료',closed:'종결'};
 const BARGAIN_STATUS={preparing:'교섭 준비',negotiating:'교섭 진행',agreed:'합의',closed:'종결'};
 const EVENT_TYPE={meeting:'교섭 회의',notice:'요구·통보',deadline:'이행 기한',followup:'후속 조치'};
