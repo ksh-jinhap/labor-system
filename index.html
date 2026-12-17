@@ -141,6 +141,24 @@ body{font-size:17px}
 
 /* v3.1: proposal categories and editable progression steps. */
 .v4-side-toolbar{display:flex;flex-wrap:wrap;gap:7px;margin:13px 0 17px}.v4-filter{font-size:12px;background:#f3f7fa;border:1px solid #dfe7ee;color:#4f6478;border-radius:9px;padding:9px 12px;font-weight:750;cursor:pointer}.v4-filter.current{background:#dff3ed;border-color:#43af9a;color:#0f7566}.v4-filter b{padding-left:5px;font-size:11px}.v4-agenda-card{padding:14px 0;border-bottom:1px solid var(--line)}.v4-agenda-card:last-child{border-bottom:0}.v4-agenda-card .x-list-row{border:0;padding:3px 0 12px}.v4-agenda-card .x-list-row p .tag{margin-right:5px}.v4-flow{background:#f6f9fb;border:1px solid #e9eef3;border-radius:10px;padding:13px 15px;margin-top:4px}.v4-flow-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:5px}.v4-flow-head>b{font-size:13px;color:#37566a}.v4-timeline{padding-left:20px;margin:12px 0 0;border-left:2px solid #b6dcd4;list-style:none}.v4-timeline li{margin-left:-7px;padding:0 0 13px 19px;position:relative}.v4-timeline li:before{content:'';position:absolute;left:-5px;top:5px;width:8px;height:8px;border-radius:50%;background:#1da88f;border:2px solid #f6f9fb}.v4-timeline li:last-child{padding-bottom:1px}.v4-step-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px}.v4-step-head b{font-size:13px;color:#184f4e}.v4-step-head time{font-size:11px;color:#7890a1}.v4-timeline p{font-size:12px;line-height:1.6;color:#627587;white-space:pre-line;margin-top:6px}.v4-delete{color:#be5865!important}@media(max-width:680px){.v4-filter{padding:7px 9px;font-size:11px}.v4-flow{padding:10px}.v4-agenda-card .x-list-row{flex-wrap:wrap}.v4-step-head{gap:5px}}
+
+/* LABOR DESK 3.3 - calendar business type and protected review dialog */
+.cal-task.v33-council,.v33-date-pill.v33-council{background:#e0f4ed;color:#126b54}.cal-task.v33-council i,.v33-legend-dot.v33-council{background:#20a382}
+.cal-task.v33-bargaining,.v33-date-pill.v33-bargaining{background:#fff0de;color:#96520b}.cal-task.v33-bargaining i,.v33-legend-dot.v33-bargaining{background:#e58b28}
+.cal-task.v33-general,.v33-date-pill.v33-general{background:#e8f0ff;color:#2d5c9a}.cal-task.v33-general i,.v33-legend-dot.v33-general{background:#477cc8}
+.cal-task.v33-sample{outline:1px dashed currentColor;outline-offset:-1px}.cal-task.v33-done{opacity:.55;text-decoration:line-through}
+.v33-date-pill{display:block;width:100%;font-size:10px;font-weight:700;border-radius:5px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v33-day-task{border-left:4px solid #477cc8;padding-left:11px}.v33-day-task.v33-council{border-color:#20a382}.v33-day-task.v33-bargaining{border-color:#e58b28}.v33-kind-label{font-size:11px;font-weight:750;opacity:.85}
+.v33-calendar-legend{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px 16px;margin-top:14px;font-size:12px;color:#66788b}
+.v33-legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.v33-bulk-intro{background:#f2f8fb;border:1px solid #e0eaf1;border-radius:9px;padding:13px 16px;line-height:1.6;font-size:13px;color:#476377}
+.v33-bulk-toolbar{display:grid;grid-template-columns:1fr 1fr 1.25fr 1fr;gap:9px;margin:16px 0 10px}
+.v33-bulk-toolbar label{display:grid;gap:5px;color:#5e7488;font-size:12px;font-weight:750}
+.v33-bulk-toolbar input,.v33-bulk-toolbar select{padding:8px;border:1px solid #dbe4ed;border-radius:7px;min-width:0;width:100%;font-size:13px;background:#fff;color:#26445b}
+.v33-bulk-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}
+.v33-bulk-list{max-height:360px;overflow:auto;border:1px solid #e4eaf0;border-radius:9px}
+.v33-bulk-item{display:flex;align-items:flex-start;gap:11px;padding:12px;border-bottom:1px solid #edf1f5;font-size:13px;cursor:pointer}.v33-bulk-item:last-child{border-bottom:0}.v33-bulk-item:hover{background:#f7fbff}.v33-bulk-item input{width:17px;height:17px;accent-color:#147c75;flex:0 0 17px;margin-top:3px}.v33-bulk-item b{display:block;color:#23415b}.v33-bulk-item small{display:block;color:#72869a;font-size:12px;margin-top:3px}.v33-bulk-footer{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+@media(max-width:680px){.v33-bulk-toolbar{grid-template-columns:1fr 1fr}.v33-bulk-list{max-height:45vh}.v33-date-pill{font-size:8px;padding:2px}.v33-calendar-legend{justify-content:flex-start;font-size:10px;gap:7px}.v33-bulk-item{padding:10px 7px}}
 </style></head><body>
 <div id="app"><div class="boot">LABOR DESK를 불러오는 중입니다…</div></div>
 <script>
@@ -312,6 +330,17 @@ function v32LegacySample(t){return V32_LEGACY_SAMPLE_IDS.has(t?.id)&&t?.is_sampl
 function v32RetiredTemplate(t){return V32_RETIRED_DEFAULTS.get(t?.id)===t?.title;}
 function v32ScopeSnapshot(d){if(d?.tasks)d.tasks=d.tasks.filter(t=>!v32LegacySample(t));return d;}
 
+// 3.3: three approved recurring defaults; only rules, never bulk-prepopulate uncertain dates.
+const V33_DEFAULT_RULES=[{"id":"0c65c8b9-2626-5d78-afde-83ef34477403","title":"월간 노무 현황·리스크 보고","description":"매월 말 기준의 보고 일정 가안입니다. 실제 마감일을 확인하고 확정 일정으로 변경하세요.","category":"노무관리","kind":"task","template_id":null,"frequency":"monthly","anchor_month":1,"anchor_day":31,"start_year":2027,"end_year":2035,"business_day_mode":"next","priority":"normal","is_active":true},{"id":"2c094724-f1b8-5d94-af99-63aafaff7690","title":"노사협의회 정기회의 운영","description":"분기 노사협의회 개최를 준비하기 위한 임시 일정입니다. 실제 개최일이 아니며 날짜 확정 후 프로세스를 별도로 시작하세요.","category":"노사협의회","kind":"task","template_id":null,"frequency":"quarterly","anchor_month":3,"anchor_day":15,"start_year":2027,"end_year":2035,"business_day_mode":"next","priority":"normal","is_active":true},{"id":"3bfb83a8-0d74-5591-8b0e-7de07e97b8ee","title":"연간 노사운영 계획 수립","description":"연초 운영계획 수립을 위한 날짜 가안입니다. 실제 확정일과 연간 운영일정을 확인하여 수정하세요.","category":"운영","kind":"task","template_id":null,"frequency":"yearly","anchor_month":1,"anchor_day":15,"start_year":2027,"end_year":2035,"business_day_mode":"next","priority":"normal","is_active":true}];
+function v33HasRule(rows,reference){return rows.some(r=>r.kind==='task'&&r.title===reference.title);}
+function v33DisplayTaskTitle(t){
+ const base=String(t?.recurrence_occurrence||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(base))return t.title;
+ const year=base.slice(0,4),month=Number(base.slice(5,7));
+ if(t.recurrence_rule_id==='0c65c8b9-2626-5d78-afde-83ef34477403')return `${year}년 ${month}월분 · ${t.title}`;
+ if(t.recurrence_rule_id==='2c094724-f1b8-5d94-af99-63aafaff7690')return `${year}년 ${Math.ceil(month/3)}분기 · ${t.title}`;
+ if(t.recurrence_rule_id==='3bfb83a8-0d74-5591-8b0e-7de07e97b8ee')return `${year}년 · ${t.title}`;
+ return t.title;
+}
 async function initDemo(){
  let data=readDemo();
  if(!data){
@@ -336,6 +365,11 @@ async function initDemo(){
   data.steps=data.steps.filter(s=>!rejectedIds.has(s.template_id));
   data.scope_v32=true;
   upgraded=true;
+ }
+ // Existing custom rules take precedence. Do not create tasks without an explicit year-generation action.
+ if(!data.scope_v33){
+  for(const rule of V33_DEFAULT_RULES){if(!v33HasRule(data.rules,rule)){data.rules.push({...clone(rule),version:1});upgraded=true;}}
+  data.scope_v33=true;upgraded=true;
  }
  if(upgraded)saveDemo(data);
  return v32ScopeSnapshot(structuredClone(data));
@@ -491,7 +525,7 @@ function taskRow(t,{short=false,clickRun=false}={}){
  const info=t.description||'추가 설명이 등록되지 않았습니다.';
  const flag=t.is_sample?tag('권장 예시','amber'):'';
  const run=t.run_id?`<button class="inline-link" data-action="open-run" data-id="${k(t.run_id)}">프로세스</button>`:'';
- return `<div class="task-row ${t.status==='done'?'task-done':''}"><button class="check-tap ${t.status==='done'?'checked':''}" title="${t.status==='done'?'다시 예정으로':'완료 처리'}" data-action="toggle-task" data-id="${k(t.id)}">${t.status==='done'?'✓':''}</button><div class="task-body" data-action="edit-task" data-id="${k(t.id)}"><div class="task-line"><strong>${esc(t.title)}</strong>${tooltip(info)}</div><div class="task-meta"><span>${esc(dateLong(t.due_date))}</span><span>·</span><span>${esc(t.category)}</span>${flag}${!short&&t.priority==='high'?tag('중요','rose'):''}</div></div><div class="task-end">${taskStatusBadge(t)}${dateChip(t)}${run}<button type="button" class="chevron" aria-label="수정하기" data-action="edit-task" data-id="${k(t.id)}">›</button></div></div>`;
+ return `<div class="task-row ${t.status==='done'?'task-done':''}"><button class="check-tap ${t.status==='done'?'checked':''}" title="${t.status==='done'?'다시 예정으로':'완료 처리'}" data-action="toggle-task" data-id="${k(t.id)}">${t.status==='done'?'✓':''}</button><div class="task-body" data-action="edit-task" data-id="${k(t.id)}"><div class="task-line"><strong>${esc(v33DisplayTaskTitle(t))}</strong>${tooltip(info)}</div><div class="task-meta"><span>${esc(dateLong(t.due_date))}</span><span>·</span><span>${esc(t.category)}</span>${flag}${!short&&t.priority==='high'?tag('중요','rose'):''}</div></div><div class="task-end">${taskStatusBadge(t)}${dateChip(t)}${run}<button type="button" class="chevron" aria-label="수정하기" data-action="edit-task" data-id="${k(t.id)}">›</button></div></div>`;
 }
 function renderDashboard(){
  const mTasks=monthTasks();const active=mTasks.filter(pending);const done=mTasks.filter(t=>t.status==='done');
@@ -509,23 +543,37 @@ function renderDashboardProcessPreview(){
  const steps=ui.snapshot.steps.filter(s=>s.template_id===t.id).sort((a,b)=>a.offset_days-b.offset_days);
  return `<div class="preview-steps">${steps.slice(0,5).map(s=>`<div class="preview-step"><b>${offsetLabel(s.offset_days)}</b><span>${esc(s.title)}</span>${tooltip(s.description)}</div>`).join('')}</div><button class="full-link" data-action="view-template" data-id="${k(t.id)}">전체 절차 확인하기 <span>→</span></button>`;
 }
+function v33CalendarType(task){
+ const category=String(task?.category||''),name=String(task?.title||'');
+ if(category.includes('노사협의회')||name.includes('노사협의회'))return 'council';
+ if(['교섭','협약'].some(x=>category.includes(x))||/(임금.?단체교섭|본교섭|실무교섭|단체교섭|임단협|교섭요구|교섭 회차)/.test(name))return 'bargaining';
+ return 'general';
+}
+const V33_CAL_LABEL={council:'노사협의회',bargaining:'교섭',general:'일반 업무'};
+function v33ExtraCounts(date){
+ if(!featureReady)return {council:0,bargaining:0};
+ return {council:xList('meetings').filter(m=>m.meeting_date===date).length+xList('agendas').filter(a=>a.due_date===date).length,
+ bargaining:xList('events').filter(e=>e.event_date===date).length+xList('cases').reduce((n,c)=>n+(c.next_meeting_date===date?1:0)+(c.expiry_date===date?1:0),0)};
+}
 function renderCalendar(){
  const days=calendarDays(ui.month),mt=monthTasks(),byDate=new Map();
  mt.forEach(t=>byDate.set(t.due_date,[...(byDate.get(t.due_date)||[]),t]));
- const control=`<div class="month-control"><button data-action="month-prev">‹</button><strong>${monthName(ui.month)}</strong><button data-action="month-next">›</button></div>`;
- const cells=days.map((date,i)=>{
+ const control=`<div class="month-control"><button data-action="month-prev" aria-label="이전 달">‹</button><strong>${monthName(ui.month)}</strong><button data-action="month-next" aria-label="다음 달">›</button></div>`;
+ const cells=days.map(date=>{
   if(!date)return `<div class="calendar-cell outside"></div>`;
-  const ts=byDate.get(date)||[];
-  const extra=xCalendarCount(date),v3Count=v3Ready?v3CalendarCount(date):0;
-  return `<button class="calendar-cell ${date===todaySeoul()?'today':''} ${date===ui.day?'picked':''}" data-action="pick-day" data-day="${date}"><span class="day-number">${Number(date.slice(-2))}</span>${ts.slice(0,2).map(t=>`<span class="cal-task ${t.status==='done'?'is-done':''} ${t.is_sample?'is-sample':''}"><i></i>${esc(t.title)}</span>`).join('')}${ts.length>2?`<span class="more-tasks">+${ts.length-2}건 더보기</span>`:''}${extra?`<span class="x-day-external">협의회·교섭 ${extra}건</span>`:''}${v3Count?`<span class="v3-calendar-mark">관리 일정 ${v3Count}건</span>`:''}</button>`;
+  const ts=byDate.get(date)||[],extra=v33ExtraCounts(date),v3Count=v3Ready?v3CalendarCount(date):0;
+  const display=ts.slice(0,2).map(t=>{const type=v33CalendarType(t);return `<span class="cal-task v33-${type} ${t.status==='done'?'v33-done':''} ${t.is_sample?'v33-sample':''}" title="${esc(V33_CAL_LABEL[type]+': '+v33DisplayTaskTitle(t))}"><i></i>${esc(v33DisplayTaskTitle(t))}</span>`;}).join('');
+  return `<button class="calendar-cell ${date===todaySeoul()?'today':''} ${date===ui.day?'picked':''}" data-action="pick-day" data-day="${date}"><span class="day-number">${Number(date.slice(-2))}</span>${display}${ts.length>2?`<span class="more-tasks">+${ts.length-2}건 더보기</span>`:''}${extra.council?`<span class="v33-date-pill v33-council">노사협의회 ${extra.council}건</span>`:''}${extra.bargaining?`<span class="v33-date-pill v33-bargaining">교섭 ${extra.bargaining}건</span>`:''}${v3Count?`<span class="v33-date-pill v33-general">관리 일정 ${v3Count}건</span>`:''}</button>`;
  }).join('');
  const picked=byDate.get(ui.day)||[];
- return `${pageTitle('월간 업무 달력','월별 업무를 확인하고 날짜를 눌러 세부 내용을 수정할 수 있습니다.',`${button('＋ 일정 등록','new-task','','btn btn-outline')}${control}`)}<div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-days">${['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('')}</div><div class="calendar-grid">${cells}</div><div class="calendar-legend"><span><i class="leg green"></i> 확정 일정</span><span><i class="leg amber"></i> 권장 예시</span><span><i class="leg grey"></i> 완료</span></div></section><aside class="panel day-panel">${!ui.day?`<div class="panel-top"><div><h3>날짜 선택</h3><p>달력에서 날짜를 선택하세요.</p></div></div><div class="calm-state">선택된 날짜가 없습니다.</div>`:`<div class="panel-top"><div><h3>${dateLong(ui.day)}</h3><p>선택한 날짜의 업무 ${picked.length}건</p></div></div>${picked.length?picked.map(t=>`<button class="day-task" data-action="edit-task" data-id="${k(t.id)}"><strong>${esc(t.title)}</strong><span>${tag(STATUS[t.status],t.status==='done'?'green':'muted')}${t.is_sample?tag('예시','amber'):''}</span></button>`).join(''):`<div class="calm-state">선택한 날짜에 업무가 없습니다.</div>`}<div class="new-day">${button('＋ 이 날짜에 업무 추가','new-task',`data-day="${ui.day}"`,'btn btn-primary full')}</div>${renderExtraDay(ui.day)}${v3Ready?v3CalendarDay(ui.day):''}`}</aside></div>`;
+ const actions=`${button('＋ 일정 등록','new-task','','btn btn-outline')}${v33CanBulkDelete()?button('선택 정리','v33-open-bulk','','btn btn-outline'):''}${control}`;
+ const legend=`<div class="v33-calendar-legend"><span><i class="v33-legend-dot v33-council"></i>노사협의회</span><span><i class="v33-legend-dot v33-bargaining"></i>교섭</span><span><i class="v33-legend-dot v33-general"></i>일반 업무</span><span>점선: 임시 일정</span><span>흐림: 완료</span></div>`;
+ return `${pageTitle('월간 업무 달력','일정 유형별 색상을 구분하며, 직접 등록한 업무는 선택하여 정리할 수 있습니다.',actions)}<div class="calendar-layout"><section class="panel calendar-panel"><div class="calendar-days">${['일','월','화','수','목','금','토'].map(x=>`<div>${x}</div>`).join('')}</div><div class="calendar-grid">${cells}</div>${legend}</section><aside class="panel day-panel">${!ui.day?`<div class="panel-top"><div><h3>날짜 선택</h3><p>달력에서 날짜를 선택하세요.</p></div></div><div class="calm-state">선택된 날짜가 없습니다.</div>`:`<div class="panel-top"><div><h3>${dateLong(ui.day)}</h3><p>선택한 날짜의 업무 ${picked.length}건</p></div></div>${picked.length?picked.map(t=>{const type=v33CalendarType(t);return `<button class="day-task v33-day-task v33-${type}" data-action="edit-task" data-id="${k(t.id)}"><strong>${esc(t.title)}</strong><span><span class="v33-kind-label">${V33_CAL_LABEL[type]}</span>${tag(STATUS[t.status],t.status==='done'?'green':'muted')}${t.is_sample?tag('임시','amber'):''}</span></button>`;}).join(''):`<div class="calm-state">선택한 날짜에 업무가 없습니다.</div>`}<div class="new-day">${button('＋ 이 날짜에 업무 추가','new-task',`data-day="${ui.day}"`,'btn btn-primary full')}</div>${renderExtraDay(ui.day)}${v3Ready?v3CalendarDay(ui.day):''}`}</aside></div>`;
 }
 function renderTaskPage(){
  const cats=Array.from(new Set(ui.snapshot.tasks.map(x=>x.category))).sort();
  const all=sorted(ui.snapshot.tasks).filter(t=>(ui.taskStatus==='all'||ui.taskStatus==='confirmed'&&!t.is_sample||ui.taskStatus==='sample'&&t.is_sample||t.status===ui.taskStatus)&&(ui.taskCategory==='all'||t.category===ui.taskCategory)&&(!ui.search||`${t.title} ${t.description} ${t.category}`.toLowerCase().includes(ui.search.toLowerCase())));
- return `${pageTitle('전체 업무 관리','기한, 진행상태와 중요도를 직접 변경할 수 있습니다.',button('＋ 새 업무 등록','new-task'))}<section class="panel task-management"><div class="toolbar"><label class="search-field"><span>⌕</span><input id="task-search" type="search" placeholder="업무명·내용 검색" value="${esc(ui.search)}" /></label><select id="task-status"><option value="all">모든 상태</option><option value="todo" ${ui.taskStatus==='todo'?'selected':''}>예정</option><option value="doing" ${ui.taskStatus==='doing'?'selected':''}>진행 중</option><option value="done" ${ui.taskStatus==='done'?'selected':''}>완료</option><option value="confirmed" ${ui.taskStatus==='confirmed'?'selected':''}>확정 일정</option><option value="sample" ${ui.taskStatus==='sample'?'selected':''}>권장 예시</option></select><select id="task-category"><option value="all">전체 분류</option>${cats.map(x=>`<option ${ui.taskCategory===x?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div class="list-count">검색 결과 ${all.length}건 <span>· 업무를 누르면 수정할 수 있습니다.</span></div><div class="task-list">${all.length?all.map(x=>taskRow(x)).join(''):`<div class="empty-state small"><strong>조건에 맞는 업무가 없습니다.</strong></div>`}</div></section>`;
+ return `${pageTitle('전체 업무 관리','기한, 진행상태와 중요도를 직접 변경할 수 있습니다.',`${button('＋ 새 업무 등록','new-task')}${v33CanBulkDelete()?button('선택 정리','v33-open-bulk','','btn btn-outline'):''}`)}<section class="panel task-management"><div class="toolbar"><label class="search-field"><span>⌕</span><input id="task-search" type="search" placeholder="업무명·내용 검색" value="${esc(ui.search)}" /></label><select id="task-status"><option value="all">모든 상태</option><option value="todo" ${ui.taskStatus==='todo'?'selected':''}>예정</option><option value="doing" ${ui.taskStatus==='doing'?'selected':''}>진행 중</option><option value="done" ${ui.taskStatus==='done'?'selected':''}>완료</option><option value="confirmed" ${ui.taskStatus==='confirmed'?'selected':''}>확정 일정</option><option value="sample" ${ui.taskStatus==='sample'?'selected':''}>권장 예시</option></select><select id="task-category"><option value="all">전체 분류</option>${cats.map(x=>`<option ${ui.taskCategory===x?'selected':''} value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div><div class="list-count">검색 결과 ${all.length}건 <span>· 업무를 누르면 수정할 수 있습니다.</span></div><div class="task-list">${all.length?all.map(x=>taskRow(x)).join(''):`<div class="empty-state small"><strong>조건에 맞는 업무가 없습니다.</strong></div>`}</div></section>`;
 }
 function renderProcesses(){
  const list=[...ui.snapshot.templates].filter(t=>!v32RetiredTemplate(t)).sort((a,b)=>a.title.localeCompare(b.title,'ko'));
@@ -547,6 +595,7 @@ function render(){
 }
 
 function renderModal(){
+ if(ui.modal?.type==='v33-bulk')return v33RenderBulkModal();
  if(ui.modal?.type?.startsWith('v3-')||ui.modal?.type?.startsWith('v4-'))return v3RenderModal();
  if(ui.modal?.type?.startsWith('x-'))return xRenderModal();
  let content='';let title='';let subtitle='';
@@ -601,6 +650,68 @@ function toTaskPayload(form){const f=new FormData(form);return {
  status:String(f.get('status')||'todo'),priority:String(f.get('priority')||'normal'),is_sample:!f.has('confirmed')};}
 function navigate(view,keepCalendarMonth=false){if(view==='calendar'){if(!keepCalendarMonth)ui.month=monthNow();ui.day=ui.month===monthNow()?todaySeoul():null;}v3MenuSelectPath(v3MenuItems(),view,true);if(ui.view!==view){ui.v3RecordStatus='all';ui.v3RecordQuery='';ui.v3IssueCase='all';ui.v4CouncilSide='all';ui.v4IssueSide='all';ui.v4HubSide='all';ui.v4HubType='all';ui.v4HubSearch='';}ui.view=view;ui.drawer=false;history.replaceState(null,'',`#/${view}`);render();}
 
+// 3.3: opt-in review of standalone tasks; never includes workflow-generated or recurring tasks.
+ui.v33Bulk=null;
+function v33CanBulkDelete(){return !!ui.user&&ui.user.role==='owner';}
+function v33IsStandalone(t){return !!t&&!t.run_id&&!t.recurrence_rule_id;}
+function v33BulkOpen(){
+ if(!v33CanBulkDelete())return;
+ const yearMonth=ui.month||monthNow(),first=yearMonth+'-01',last=xMonthDate(Number(yearMonth.slice(0,4)),Number(yearMonth.slice(5,7)),31);
+ ui.v33Bulk={from:first,to:last,query:'',status:'all',selected:new Set(),page:0};ui.modal={type:'v33-bulk'};render();
+}
+function v33BulkFiltered(){
+ const f=ui.v33Bulk||{},query=String(f.query||'').trim().toLowerCase();
+ return sorted((ui.snapshot?.tasks||[]).filter(t=>v33IsStandalone(t)&&(!f.from||t.due_date>=f.from)&&(!f.to||t.due_date<=f.to)&&(f.status==='all'||t.status===f.status)&&(!query||(t.title+' '+(t.description||'')+' '+(t.category||'')).toLowerCase().includes(query))));
+}
+function v33BulkPage(){const list=v33BulkFiltered(),size=50,last=Math.max(0,Math.ceil(list.length/size)-1);ui.v33Bulk.page=Math.min(last,Math.max(0,ui.v33Bulk.page||0));return {list,rows:list.slice(ui.v33Bulk.page*size,(ui.v33Bulk.page+1)*size),last};}
+function v33RenderBulkModal(){
+ if(!v33CanBulkDelete()||!ui.v33Bulk)return '';
+ const f=ui.v33Bulk,{list,rows,last}=v33BulkPage(),selected=[...f.selected].filter(id=>get('tasks',id)&&v33IsStandalone(get('tasks',id)));
+ const inputs=`<div class="v33-bulk-toolbar"><label>시작일<input data-v33-filter="from" type="date" value="${esc(f.from)}"></label><label>종료일<input data-v33-filter="to" type="date" value="${esc(f.to)}"></label><label>업무 검색<input data-v33-filter="query" type="search" value="${esc(f.query)}" placeholder="업무명 또는 분류"></label><label>진행 상태<select data-v33-filter="status">${[['all','모든 상태'],['todo','예정'],['doing','진행 중'],['done','완료']].map(([v,label])=>`<option value="${v}" ${f.status===v?'selected':''}>${label}</option>`).join('')}</select></label></div>`;
+ const controls=`<div class="v33-bulk-controls">${button('현재 달 보기','v33-bulk-month','','btn btn-outline btn-sm')}${button('전체 기간 보기','v33-bulk-all','','btn btn-outline btn-sm')}${button('이 페이지 전체 선택','v33-bulk-select','','btn btn-outline btn-sm')}${button('이 페이지 선택 해제','v33-bulk-unselect','','btn btn-outline btn-sm')}<span class="fill-space"></span><b>${list.length}건 조회 / ${selected.length}건 선택</b></div>`;
+ const rowHtml=rows.length?rows.map(t=>`<label class="v33-bulk-item"><input type="checkbox" data-v33-check="${k(t.id)}" ${f.selected.has(t.id)?'checked':''}><span><b>${esc(t.title)}</b><small>${esc(t.due_date)} · ${esc(t.category)} · ${esc(STATUS[t.status]||t.status)} · ${t.is_sample?'임시':'확정'} · ${V33_CAL_LABEL[v33CalendarType(t)]}</small></span></label>`).join(''):'<div class="calm-state">조회 조건에 맞는 직접 등록 일정이 없습니다.</div>';
+ const nav=`<div class="v33-bulk-footer"><div>${button('‹ 이전','v33-bulk-prev',ui.v33Bulk.page===0?'disabled':'','btn btn-outline btn-sm')} <b>${ui.v33Bulk.page+1} / ${last+1}</b> ${button('다음 ›','v33-bulk-next',ui.v33Bulk.page===last?'disabled':'','btn btn-outline btn-sm')}</div><div>${button('백업 다운로드','v33-bulk-backup','','btn btn-outline btn-sm')}${button('닫기','close-modal','','btn btn-outline btn-sm')}${button(`선택 ${selected.length}건 삭제`,'v33-bulk-delete',selected.length?'':'disabled','btn btn-danger-outline btn-sm')}</div></div>`;
+ return xModal('직접 등록 일정 선택 정리','삭제 전 대상과 날짜를 확인하고 백업하세요.',`<div class="v33-bulk-intro">프로세스에서 자동 생성한 업무와 반복 규칙의 일정은 삭제 목록에서 제외합니다. 직접 추가한 독립 업무만 표시하며, 삭제는 관리자만 실행할 수 있습니다. 이미 수정한 과거 일정도 포함될 수 있으므로 제목·날짜를 확인하세요.</div>${inputs}${controls}<div class="v33-bulk-list">${rowHtml}</div>${nav}<p class="small-note">최대 100건씩 삭제할 수 있습니다. 마지막 확인 단계에서 ‘삭제’를 입력해야 실제 삭제됩니다. 변경 이력은 기존 서버 기록 정책에 따라 보관됩니다.</p>`);
+}
+async function v33BulkDelete(){
+ if(ui.busy||!v33CanBulkDelete()||!ui.v33Bulk)return;
+ const ids=[...ui.v33Bulk.selected],rows=ids.map(id=>get('tasks',id));
+ if(!rows.length||rows.length>100||rows.some(t=>!v33IsStandalone(t))){toast('삭제 대상은 1~100건의 직접 등록 일정으로 제한합니다.');return;}
+ const names=rows.slice(0,10).map(t=>`- ${t.due_date} / ${t.title}`).join('\n');
+ const remainder=rows.length>10?`
+외 ${rows.length-10}건`:'';
+ const ok=window.prompt(`선택된 ${rows.length}건을 삭제합니다.
+${names}${remainder}
+
+백업 여부를 확인한 뒤 진행하려면 '삭제'를 입력하세요.`);
+ if(ok!=='삭제'){toast('삭제가 취소되었습니다.');return;}
+ const input=rows.map(t=>({id:t.id,version:t.version}));loading(true);
+ try{
+  let deleted=0;
+  if(isCloud){const res=await request('/rest/v1/rpc/bulk_delete_labor_standalone_tasks',{method:'POST',body:{p_rows:input}});deleted=Number(res?.deleted||0);}
+  else{deleted=await demoMutation(d=>{for(const r of input){const t=d.tasks.find(x=>x.id===r.id);if(!t||!v33IsStandalone(t)||t.version!==r.version)throw new Error('다른 변경이 있어 중단했습니다.');}d.tasks=d.tasks.filter(t=>!ids.includes(t.id));return ids.length;});}
+  if(deleted!==rows.length)throw new Error('삭제 건수가 예상과 다릅니다. 새로고침하여 확인하세요.');
+  ui.snapshot=await getSnapshot({force:true});ui.v33Bulk=null;ui.modal=null;render();toast(`선택한 업무 ${deleted}건을 삭제했습니다.`);
+ }catch(e){toast('선택 삭제 실패: '+e.message+' · 자료를 새로고침한 후 확인하세요.');}finally{loading(false);}
+}
+app.addEventListener('click',async event=>{
+ const el=event.target.closest('[data-action]');if(!el||!el.dataset.action.startsWith('v33-'))return;
+ const a=el.dataset.action;
+ if(a==='v33-open-bulk'){v33BulkOpen();return;}
+ if(!ui.v33Bulk||!v33CanBulkDelete())return;
+ const f=ui.v33Bulk;
+ if(a==='v33-bulk-delete'){await v33BulkDelete();return;}
+ if(a==='v33-bulk-backup'){await v3DownloadBackup();return;}
+ if(a==='v33-bulk-all'){f.from='';f.to='';f.page=0;render();return;}
+ if(a==='v33-bulk-month'){f.from=ui.month+'-01';f.to=xMonthDate(Number(ui.month.slice(0,4)),Number(ui.month.slice(5,7)),31);f.page=0;render();return;}
+ if(a==='v33-bulk-prev'||a==='v33-bulk-next'){f.page+=(a==='v33-bulk-prev'?-1:1);render();return;}
+ if(a==='v33-bulk-select'||a==='v33-bulk-unselect'){for(const t of v33BulkPage().rows){if(a==='v33-bulk-select')f.selected.add(t.id);else f.selected.delete(t.id);}render();return;}
+});
+app.addEventListener('change',event=>{
+ const el=event.target;
+ if(el.hasAttribute('data-v33-check')&&ui.v33Bulk){const id=decodeURIComponent(el.dataset.v33Check);if(el.checked)ui.v33Bulk.selected.add(id);else ui.v33Bulk.selected.delete(id);render();return;}
+ if(el.hasAttribute('data-v33-filter')&&ui.v33Bulk){const key=el.dataset.v33Filter;ui.v33Bulk[key]=el.value;ui.v33Bulk.page=0;render();return;}
+});
 app.addEventListener('click',async event=>{
  const target=event.target.closest('[data-action]');if(!target)return;
  if(event.target.closest('.info-tip')){event.stopPropagation();return;}
@@ -852,7 +963,7 @@ function renderExtraDay(date){
  }
  for(const a of xList('agendas'))if(a.due_date===date)list.push({title:'안건 이행 · '+a.title,kind:'agenda',id:a.id});
  for(const e of xList('events'))if(e.event_date===date)list.push({title:'교섭 · '+e.title,kind:'event',id:e.id});
- return list.length?`<div class="x-day-extras"><b>관련 일정 ${list.length}건</b>${list.map(a=>`<button class="day-task" data-action="x-open-calendar-event" data-kind="${a.kind}" data-id="${k(a.id)}"><strong>${esc(a.title)}</strong></button>`).join('')}</div>`:'';
+ return list.length?`<div class="x-day-extras"><b>관련 일정 ${list.length}건</b>${list.map(a=>`<button class="day-task v33-day-task v33-${['meeting','agenda'].includes(a.kind)?'council':'bargaining'}" data-action="x-open-calendar-event" data-kind="${a.kind}" data-id="${k(a.id)}"><strong>${esc(a.title)}</strong></button>`).join('')}</div>`:'';
 }
 function xCalendarCount(date){
  if(!featureReady)return 0;
@@ -1081,7 +1192,7 @@ function v3RecordModal(){
 }
 function v3AllSchedule(){
  const out=[];const add=(type,id,title,date,status,category,sample=false,detail='')=>{if(date&&isValidDateText(date))out.push({type,id,title,date,status,category,sample,detail});};
- for(const t of xList('tasks'))add('tasks',t.id,t.title,t.due_date,t.status,t.category,t.is_sample,'일반 업무');
+ for(const t of xList('tasks'))add('tasks',t.id,v33DisplayTaskTitle(t),t.due_date,t.status,t.category,t.is_sample,'일반 업무');
  for(const m of xList('meetings'))add('meetings',m.id,m.title,m.meeting_date,m.status==='planned'?'todo':'done','노사협의회',false,'회의');
  for(const a of xList('agendas'))add('agendas',a.id,a.title,a.due_date,['resolved','closed'].includes(a.status)?'done':a.status==='working'?'doing':'todo','노사협의회',false,'안건 이행');
  for(const c of xList('cases')){if(c.expiry_date)add('cases',c.id,'협약 만료 · '+c.title,c.expiry_date,c.status==='closed'?'done':'todo','교섭',false,'협약 만료');if(c.next_meeting_date)add('cases',c.id,'차기 교섭 · '+c.title,c.next_meeting_date,c.status==='closed'?'done':'todo','교섭',false,'차기 교섭');}
@@ -1103,7 +1214,7 @@ function v3RenderRecords(kind){
 }
 function v3DashboardExtra(){if(!v3Ready)return '';const a=v3AllSchedule().filter(e=>!e.sample&&e.status!=='done'),late=a.filter(e=>e.date<todaySeoul()),soon=a.filter(e=>e.date>=todaySeoul()&&daysBetween(todaySeoul(),e.date)<=7),newRows=a.filter(e=>e.type==='records'&&e.date>=todaySeoul()&&daysBetween(todaySeoul(),e.date)<=30);return `<section class="panel x-dashboard-extra"><div class="panel-top"><div><h3>통합 리스크 및 후속조치</h3><p>일반 업무 및 협의회·교섭·신규 관리자료를 통합 집계합니다. 동일 업무를 별도로 등록하면 중복 집계될 수 있습니다.</p></div>${button('전체 리스크','nav','data-page="risk"','btn btn-outline btn-sm')}</div><div class="v3-mini-grid">${summaryCard('기한 초과',late.length+'건','미완료 전체','metric-danger')}${summaryCard('7일 이내',soon.length+'건','확정 일정')}${summaryCard('신규 관리 30일 이내',newRows.length+'건','리스크·쟁점·이행·현안')}</div>${[...late,...soon.filter(e=>e.type==='records')].slice(0,6).map(v3ScheduleRow).join('')}</section>`;}
 function v3CalendarCount(date){return v3Rows().filter(r=>['risk','issue','compliance','grievance'].includes(r.kind)&&r.due_date===date).length;}
-function v3CalendarDay(date){const a=v3Rows().filter(r=>['risk','issue','compliance','grievance'].includes(r.kind)&&r.due_date===date);return a.length?`<div class="x-day-extras"><b>3.0 관리 일정 ${a.length}건</b>${a.map(r=>`<button class="day-task" data-action="v3-edit-record" data-id="${k(r.id)}"><strong>${esc(r.title)}</strong><span>${v3Status(r)}</span></button>`).join('')}</div>`:'';}
+function v3CalendarDay(date){const a=v3Rows().filter(r=>['risk','issue','compliance','grievance'].includes(r.kind)&&r.due_date===date);return a.length?`<div class="x-day-extras"><b>3.0 관리 일정 ${a.length}건</b>${a.map(r=>`<button class="day-task v33-day-task v33-${r.kind==='issue'?'bargaining':r.category?.includes('노사협의회')?'council':'general'}" data-action="v3-edit-record" data-id="${k(r.id)}"><strong>${esc(r.title)}</strong><span>${v3Status(r)}</span></button>`).join('')}</div>`:'';}
 function v3YearButtons(){return `<div class="month-control"><button data-action="v3-year-prev">‹</button><strong>${ui.v3Year}년</strong><button data-action="v3-year-next">›</button></div>`;}
 function v3RenderRoadmap(){const all=v3AllSchedule().filter(e=>e.date.startsWith(String(ui.v3Year)+'-'));const cats=[...new Set(all.map(e=>e.category||'기타'))].sort((a,b)=>a.localeCompare(b,'ko'));return v3Gate(`${pageTitle('연간 업무 로드맵','실제 등록된 업무와 반복 규칙으로 생성한 일정을 연간 단위로 확인합니다. 각 월을 누르면 달력으로 이동합니다.',v3YearButtons())}<div class="panel"><div class="panel-top"><div><h3>${ui.v3Year}년 연간 일정 ${all.length}건</h3><p>표시 숫자: 해당 월 일정 건수 (완료 포함). 별도로 등록된 일정은 각각 집계됩니다.</p></div></div><div class="v3-scroll"><table class="v3-table v3-roadmap"><thead><tr><th>업무 구분</th>${Array.from({length:12},(_,i)=>`<th><button data-action="v3-road-month" data-month="${String(i+1).padStart(2,'0')}">${i+1}월</button></th>`).join('')}<th>합계</th></tr></thead><tbody>${cats.map(c=>`<tr><th>${esc(c)}</th>${Array.from({length:12},(_,i)=>{const month=`${ui.v3Year}-${String(i+1).padStart(2,'0')}`,n=all.filter(e=>e.category===c&&e.date.startsWith(month)),confirmed=n.filter(e=>!e.sample).length;return `<td>${n.length?`<button class="v3-cell ${confirmed?'has-confirmed':'has-sample'}" data-action="v3-road-month" data-month="${month.slice(-2)}" title="확정 ${confirmed} / 예시 ${n.length-confirmed}">${n.length}</button>`:'–'}</td>`;}).join('')}<td><b>${all.filter(e=>e.category===c).length}</b></td></tr>`).join('')}</tbody></table></div><div class="v3-legend"><span>확정 일정 포함</span><span class="sample">권장 예시만</span></div>${!cats.length?'<div class="empty-state small"><strong>해당 연도에 등록된 일정이 없습니다.</strong></div>':''}</div>`);}
 function v3ReportData(){let from,to,year=ui.v3Year;if(ui.v3ReportPeriod==='month'){from=ui.v3ReportMonth+'-01';to=addDays(monthShift(ui.v3ReportMonth,1)+'-01',-1);}else if(ui.v3ReportPeriod==='quarter'){from=`${year}-${String((ui.v3ReportQuarter-1)*3+1).padStart(2,'0')}-01`;to=addDays(monthShift(from.slice(0,7),3)+'-01',-1);}else{from=`${year}-01-01`;to=`${year}-12-31`;}const all=v3AllSchedule().filter(e=>ui.v3ReportSamples||!e.sample),rows=all.filter(e=>e.date>=from&&e.date<=to),done=rows.filter(e=>e.status==='done'),late=rows.filter(e=>e.status!=='done'&&e.date<todaySeoul()),cats=[...new Set(rows.map(e=>e.category))].sort((a,b)=>a.localeCompare(b,'ko')).map(c=>{const a=rows.filter(e=>e.category===c),d=a.filter(e=>e.status==='done').length;return {name:c,total:a.length,done:d,rate:a.length?Math.round(d/a.length*1000)/10:0};}),nextFrom=addDays(to,1),nextTo=addDays(monthShift(nextFrom.slice(0,7),1)+'-01',-1),next=all.filter(e=>e.date>=nextFrom&&e.date<=nextTo&&e.status!=='done');return {from,to,rows,done,late,cats,next,rate:rows.length?Math.round(done.length/rows.length*1000)/10:0};}
