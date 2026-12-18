@@ -159,6 +159,15 @@ body{font-size:17px}
 .v33-bulk-list{max-height:360px;overflow:auto;border:1px solid #e4eaf0;border-radius:9px}
 .v33-bulk-item{display:flex;align-items:flex-start;gap:11px;padding:12px;border-bottom:1px solid #edf1f5;font-size:13px;cursor:pointer}.v33-bulk-item:last-child{border-bottom:0}.v33-bulk-item:hover{background:#f7fbff}.v33-bulk-item input{width:17px;height:17px;accent-color:#147c75;flex:0 0 17px;margin-top:3px}.v33-bulk-item b{display:block;color:#23415b}.v33-bulk-item small{display:block;color:#72869a;font-size:12px;margin-top:3px}.v33-bulk-footer{display:flex;gap:9px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
 @media(max-width:680px){.v33-bulk-toolbar{grid-template-columns:1fr 1fr}.v33-bulk-list{max-height:45vh}.v33-date-pill{font-size:8px;padding:2px}.v33-calendar-legend{justify-content:flex-start;font-size:10px;gap:7px}.v33-bulk-item{padding:10px 7px}}
+
+/* LABOR DESK 3.4: secure clipboard screenshot per agenda */
+.v34-capture{border:1px dashed #8daeb9;border-radius:13px;padding:16px;background:#f8fcfc;display:grid;gap:10px;min-width:0}
+.v34-capture>strong{font-size:13px;color:#183b49}.v34-capture .v34-hint{font-size:11px;color:#5e7586;line-height:1.7}
+.v34-paste-target{width:100%;min-height:72px;resize:none;border:1px solid #c8dce0;border-radius:9px;background:#fff;padding:13px;color:#406079;font-size:12px;line-height:1.6;outline:none}
+.v34-paste-target:focus{border-color:#1ba98f;box-shadow:0 0 0 3px #1ba98f20}
+.v34-capture-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.v34-preview{max-width:100%;max-height:360px;object-fit:contain;background:#fff;border:1px solid #dce8ea;border-radius:9px;padding:5px;display:block}
+.v34-preview-wrap[hidden],.v34-paste-target[hidden]{display:none}.v34-preview-status{font-size:11px;color:#547385;line-height:1.6}.v34-capture-indicator{font-size:10px;color:#177a6a;background:#e4f7f1;display:inline-block;border-radius:6px;padding:4px 7px;margin-top:6px}
+@media(max-width:700px){.v34-capture{padding:12px}.v34-preview{max-height:300px}}
 </style></head><body>
 <div id="app"><div class="boot">LABOR DESK를 불러오는 중입니다…</div></div>
 <script>
@@ -380,7 +389,7 @@ async function getSnapshot({force=false}={}){
  let cached=null;try{cached=JSON.parse(sessionStorage.getItem(SNAPSHOT_KEY)||'null');}catch{}
  const rev=(await restList('sync_revision'))?.[0]?.revision;
  if(rev===undefined||rev===null)throw new Error('승인 여부 또는 서버 동기화 정보를 확인하지 못했습니다.');
- const previous=cached?.user===getUserId()&&cached?.schema===4&&cached?.data?.featureReady&&cached?.data?.v3Ready&&cached?.data?.v4Ready?cached.data:null;
+ const previous=cached?.user===getUserId()&&cached?.schema===5&&cached?.data?.featureReady&&cached?.data?.v3Ready&&cached?.data?.v4Ready&&cached?.data?.v34Ready?cached.data:null;
  if(!force&&previous?.tableRevisions&&String(rev)===String(previous.revision)){
   featureReady=true;v3Ready=true;v4Ready=true;featureError='';v3Error='';v4Error='';return v32ScopeSnapshot(previous);
  }
@@ -396,16 +405,17 @@ async function getSnapshot({force=false}={}){
   fetchTable('tasks','tasks',()=>compat('tasks','due_date.asc,id.asc'))
  ]);
  if(!members.some(m=>m.user_id===getUserId()&&m.is_active))throw new Error('승인된 사용자만 접근할 수 있습니다.');
- let extra={holidays:[],rules:[],meetings:[],agendas:[],cases:[],events:[]};let records=[],progress=[];
+ let extra={holidays:[],rules:[],meetings:[],agendas:[],cases:[],events:[]};let records=[],progress=[],images=[];
  await Promise.all([
   (async()=>{try{const blocks=await Promise.all(Object.entries(EXTRA_COLS).map(async ([table,columns])=>{const key=Object.entries(FEATURE_TABLES).find(([key,t])=>t===table)[0];return [key,await fetchTable(key,table,()=>v3PageList(table,columns))];}));for(const [key,rows] of blocks)extra[key]=rows;featureReady=true;featureError='';}catch(e){featureReady=false;featureError=e.message;}})(),
   (async()=>{try{records=await fetchTable('records',V3_TABLE,()=>v3PageList(V3_TABLE,V3_COLS));v3Ready=true;v3Error='';}catch(e){v3Ready=false;v3Error=e.message;}})(),
-  (async()=>{try{progress=await fetchTable('progress','labor_agenda_progress',()=>v3PageList('labor_agenda_progress','id,council_agenda_id,record_agenda_id,title,progress_date,notes,version,created_at,updated_at','progress_date.asc,id.asc'));v4Ready=true;v4Error='';}catch(e){v4Ready=false;v4Error=e.message;}})()
+  (async()=>{try{progress=await fetchTable('progress','labor_agenda_progress',()=>v3PageList('labor_agenda_progress','id,council_agenda_id,record_agenda_id,title,progress_date,notes,version,created_at,updated_at','progress_date.asc,id.asc'));v4Ready=true;v4Error='';}catch(e){v4Ready=false;v4Error=e.message;}})(),
+  (async()=>{try{images=await fetchTable('images','labor_agenda_images',()=>v3PageList('labor_agenda_images','source_type,source_id,storage_path,mime_type,size_bytes,version,created_at,updated_at','updated_at.desc,source_id.asc'));v34Ready=true;v34Error='';}catch(e){v34Ready=false;v34Error=e.message;}})()
  ]);
- const snapshot={members,templates,steps,runs,tasks,...extra,records,progress,revision:rev,tableRevisions,featureReady,v3Ready,v4Ready};
+ const snapshot={members,templates,steps,runs,tasks,...extra,records,progress,images,revision:rev,tableRevisions,featureReady,v3Ready,v4Ready,v34Ready};
  v32ScopeSnapshot(snapshot);saveSnapshotCache(snapshot);return snapshot;
 }
-function saveSnapshotCache(data){if(!isCloud)return;try{sessionStorage.setItem(SNAPSHOT_KEY,JSON.stringify({schema:4,user:getUserId(),time:Date.now(),data}));}catch{try{sessionStorage.removeItem(SNAPSHOT_KEY);}catch{}}}
+function saveSnapshotCache(data){if(!isCloud)return;try{sessionStorage.setItem(SNAPSHOT_KEY,JSON.stringify({schema:5,user:getUserId(),time:Date.now(),data}));}catch{try{sessionStorage.removeItem(SNAPSHOT_KEY);}catch{}}}
 async function syncRevision(){if(!isCloud)return readDemo()?.revision;return (await restList('sync_revision'))?.[0]?.revision;}
 
 async function saveTask(fields,old){
@@ -592,6 +602,7 @@ function render(){
  const v={dashboard:renderDashboard,calendar:renderCalendar,tasks:renderTaskPage,processes:renderProcesses,recurring:renderRecurring,council:renderCouncil,bargaining:renderBargaining,history:v3Ready?v3RenderHistory:renderHistory,settings:renderSettings,...V3_RENDERERS}[ui.view]();
  app.innerHTML=shell(v);
  document.body.classList.toggle('modal-open',!!ui.modal);
+ v34AfterRender();
 }
 
 function renderModal(){
@@ -925,7 +936,7 @@ function renderCouncil(){
  const all=xList('agendas').filter(a=>a.meeting_id===selected?.id).sort((a,b)=>String(a.due_date||'9999').localeCompare(String(b.due_date||'9999')));
  const ag=all.filter(a=>ui.v4CouncilSide==='all'||v4Party(a.proposer)===ui.v4CouncilSide);
  const open=xList('agendas').filter(a=>!['resolved','closed'].includes(a.status));
- return xGate(`${pageTitle('노사협의회 안건 · 이행 관리','회차별로 노측·사측 제시 안건을 구분하고 진행 단계와 결정사항을 확인합니다.',`${button('＋ 회의 등록','x-add-meeting')}${button('안건 통합관리','nav','data-page="agendaHub"','btn btn-outline')}`)}<div class="x-summary-line"><strong>전체 ${meetings.length}회</strong><span>미완료 안건 ${open.length}건</span><span>회의와 실행 프로세스 연결 가능</span></div><div class="process-layout"><section class="panel template-sidebar"><div class="panel-top"><h3>회의 목록</h3></div><div class="template-scroll">${meetings.length?meetings.map(m=>`<button class="template-choice ${selected?.id===m.id?'active':''}" data-action="x-pick-meeting" data-id="${k(m.id)}"><span>${esc(m.title)}</span><small>${esc(dateLong(m.meeting_date))} · ${m.status==='planned'?'예정':m.status==='held'?'개최':'종결'}</small></button>`).join(''):'<p class="setting-note">회의를 새로 등록해 주세요.</p>'}</div></section><section class="panel template-detail">${selected?`<div class="panel-top"><div><h3>${esc(selected.title)} ${tooltip(selected.notes||'회의 상세 설명 없음')}</h3><p>${esc(dateLong(selected.meeting_date))} · 안건 ${all.length}건 ${selected.run_id?' · 프로세스 실행 연결됨':''}</p></div><div class="page-buttons">${button('회의 수정','x-edit-meeting',`data-id="${k(selected.id)}"`,'btn btn-outline btn-sm')}${button('＋ 안건 등록','x-add-agenda','','btn btn-primary btn-sm')}</div></div>${v4SideToolbar('council',all)}<div class="x-item-list">${ag.length?ag.map(a=>`<article class="v4-agenda-card"><div class="x-list-row"><div><strong>${esc(a.title)} ${tooltip(a.details||a.resolution||'설명 없음')}</strong><p>${v4SideTag(a.proposer)} ${tag('회의','blue')} · ${esc(AGENDA_STATUS[a.status]||a.status)} ${a.due_date?' · '+esc(dateLong(a.due_date)):''}</p><small>${a.resolution?'결정·조치: '+esc(a.resolution):'결정·조치 내용 미입력'}</small></div>${button('안건 수정','x-edit-agenda',`data-id="${k(a.id)}"`,'btn btn-outline btn-sm')}</div>${v4FlowHTML('council',a.id)}</article>`).join(''):'<div class="calm-state">해당 조건의 안건이 없습니다.</div>'}</div>${meetings.length>1?`<div class="x-bottom-actions">${button('↪ 전차 미완료 안건 가져오기','x-carry-agendas','','btn btn-outline')}</div>`:''}`:'<div class="empty-state"><strong>첫 번째 노사협의회를 등록해 주세요.</strong></div>'}</section></div>`);
+ return xGate(`${pageTitle('노사협의회 안건 · 이행 관리','회차별로 노측·사측 제시 안건을 구분하고 진행 단계와 결정사항을 확인합니다.',`${button('＋ 회의 등록','x-add-meeting')}${button('안건 통합관리','nav','data-page="agendaHub"','btn btn-outline')}`)}<div class="x-summary-line"><strong>전체 ${meetings.length}회</strong><span>미완료 안건 ${open.length}건</span><span>회의와 실행 프로세스 연결 가능</span></div><div class="process-layout"><section class="panel template-sidebar"><div class="panel-top"><h3>회의 목록</h3></div><div class="template-scroll">${meetings.length?meetings.map(m=>`<button class="template-choice ${selected?.id===m.id?'active':''}" data-action="x-pick-meeting" data-id="${k(m.id)}"><span>${esc(m.title)}</span><small>${esc(dateLong(m.meeting_date))} · ${m.status==='planned'?'예정':m.status==='held'?'개최':'종결'}</small></button>`).join(''):'<p class="setting-note">회의를 새로 등록해 주세요.</p>'}</div></section><section class="panel template-detail">${selected?`<div class="panel-top"><div><h3>${esc(selected.title)} ${tooltip(selected.notes||'회의 상세 설명 없음')}</h3><p>${esc(dateLong(selected.meeting_date))} · 안건 ${all.length}건 ${selected.run_id?' · 프로세스 실행 연결됨':''}</p></div><div class="page-buttons">${button('회의 수정','x-edit-meeting',`data-id="${k(selected.id)}"`,'btn btn-outline btn-sm')}${button('＋ 안건 등록','x-add-agenda','','btn btn-primary btn-sm')}</div></div>${v4SideToolbar('council',all)}<div class="x-item-list">${ag.length?ag.map(a=>`<article class="v4-agenda-card"><div class="x-list-row"><div><strong>${esc(a.title)} ${tooltip(a.details||a.resolution||'설명 없음')}</strong><p>${v4SideTag(a.proposer)} ${tag('회의','blue')} · ${esc(AGENDA_STATUS[a.status]||a.status)} ${a.due_date?' · '+esc(dateLong(a.due_date)):''}</p><small>${a.resolution?'결정·조치: '+esc(a.resolution):'결정·조치 내용 미입력'}</small>${v34ImageBadge('council',a.id)}</div>${button('안건 수정','x-edit-agenda',`data-id="${k(a.id)}"`,'btn btn-outline btn-sm')}</div>${v4FlowHTML('council',a.id)}</article>`).join(''):'<div class="calm-state">해당 조건의 안건이 없습니다.</div>'}</div>${meetings.length>1?`<div class="x-bottom-actions">${button('↪ 전차 미완료 안건 가져오기','x-carry-agendas','','btn btn-outline')}</div>`:''}`:'<div class="empty-state"><strong>첫 번째 노사협의회를 등록해 주세요.</strong></div>'}</section></div>`);
 }
 function renderBargaining(){
  const cases=[...xList('cases')].sort((a,b)=>String(b.updated_at).localeCompare(String(a.updated_at)));
@@ -986,7 +997,7 @@ function xRenderModal(){
   content=`<form id="${form}" class="modal-form">${xFormField('회의명','title',old?.title||'2027년 제1차 노사협의회','text','required maxlength="160"')}${xFormField('개최 예정일','meeting_date',old?.meeting_date||todaySeoul(),'date','required')}<div class="form-grid">${xSelectField('회의 구분','meeting_type',old?.meeting_type||'regular',[['regular','정기회의'],['extra','임시회의']])}${xSelectField('운영 상태','status',old?.status||'planned',[['planned','예정'],['held','개최 완료'],['closed','종결']])}</div>${xSelectField('연결할 프로세스 실행 (선택)','run_id',old?.run_id||'',[['','연결 안 함'],...ui.snapshot.runs.filter(r=>ui.snapshot.templates.some(t=>t.id===r.template_id&&t.title.includes('노사협의회'))).map(r=>[r.id,r.title+' · '+r.target_date])])}${xTextField('회의 메모 / 주요 의제','notes',old?.notes||'')}${xFooter(form,old,'x-delete-meeting')}</form>`;
  }else if(type==='x-agenda'){
   old=xGet('agendas',id);title=old?'안건 / 이행 조치 수정':'안건 등록';form='x-agenda-form';
-  content=`<form id="${form}" class="modal-form">${xFormField('안건명','title',old?.title||'','text','required maxlength="200"')}${xSelectField('제안 주체','proposer',v4Party(old?.proposer),V4_PARTY_OPTIONS)}${xTextField('제시 안건 내용','details',old?.details||'')}${xTextField('결정사항 / 이행해야 할 조치','resolution',old?.resolution||'')}<div class="form-grid">${xSelectField('진행 상태','status',old?.status||'open',Object.entries(AGENDA_STATUS))}${xFormField('이행 완료 목표일','due_date',old?.due_date||'','date')}</div>${xFooter(form,old,'x-delete-agenda')}</form>`;
+  content=`<form id="${form}" class="modal-form">${xFormField('안건명','title',old?.title||'','text','required maxlength="200"')}${xSelectField('제안 주체','proposer',v4Party(old?.proposer),V4_PARTY_OPTIONS)}${xTextField('제시 안건 내용','details',old?.details||'')}${xTextField('결정사항 / 이행해야 할 조치','resolution',old?.resolution||'')}<div class="form-grid">${xSelectField('진행 상태','status',old?.status||'open',Object.entries(AGENDA_STATUS))}${xFormField('이행 완료 목표일','due_date',old?.due_date||'','date')}</div>${v34ImageField('council',old?.id)}${xFooter(form,old,'x-delete-agenda')}</form>`;
  }else if(type==='x-case'){
   old=xGet('cases',id);title=old?'교섭 건 수정':'새 단체교섭 등록';form='x-case-form';
   content=`<form id="${form}" class="modal-form">${xFormField('교섭명','title',old?.title||'','text','required maxlength="160"')}<div class="form-grid">${xSelectField('교섭 단위','level',old?.level||'사업장',[['중앙','중앙'],['지부','지부'],['지회','지회'],['사업장','사업장'],['기타','기타']])}${xSelectField('교섭 상태','status',old?.status||'preparing',Object.entries(BARGAIN_STATUS))}</div>${xFormField('노동조합 표시명','union_name',old?.union_name||'금속노조')}<div class="form-grid">${xFormField('협약 만료일','expiry_date',old?.expiry_date||'','date')}${xFormField('차기 교섭일','next_meeting_date',old?.next_meeting_date||'','date')}</div>${xTextField('주요 쟁점 · 결정 필요사항','notes',old?.notes||'')}${xFooter(form,old,'x-delete-case')}</form>`;
@@ -1007,10 +1018,12 @@ function xRenderModal(){
 async function xSaveAction(collection,values,old,success){await doMutation(()=>xSave(collection,values,old),r=>xApplySave(collection,r,old),success);}
 async function xDeleteAction(collection,id,label){
  const old=xGet(collection,id);if(collection==='cases'&&v3Ready&&v3Rows('issue').some(r=>r.payload?.case_id===id)){toast('연결된 요구안·쟁점이 있습니다. 먼저 해당 자료를 정리하세요.');return;}if(!old||!confirm(`'${old.title||old.name}' ${label}을(를) 삭제할까요?`))return;
+ const captures=collection==='agendas'?[v34FindImage('council',id)].filter(Boolean):collection==='meetings'?xList('agendas').filter(a=>a.meeting_id===id).map(a=>v34FindImage('council',a.id)).filter(Boolean):[];
  await doMutation(()=>xRemove(collection,old),()=>{
   ui.snapshot[collection]=xList(collection).filter(x=>x.id!==old.id);
   if(collection==='meetings'){const removed=xList('agendas').filter(a=>a.meeting_id===old.id).map(a=>a.id);ui.snapshot.progress=xList('progress').filter(p=>!removed.includes(p.council_agenda_id));ui.snapshot.agendas=xList('agendas').filter(a=>a.meeting_id!==old.id);}if(collection==='agendas')ui.snapshot.progress=xList('progress').filter(p=>p.council_agenda_id!==old.id);
   if(collection==='cases')ui.snapshot.events=xList('events').filter(e=>e.case_id!==old.id);
+  v34ForgetImages(captures);v34RemoveOrphanBlobs(captures);
   ui.modal=null;
  },'삭제했습니다.');
 }
@@ -1128,6 +1141,7 @@ app.addEventListener('submit',async event=>{
   ui.snapshot=await getSnapshot({force:true});ui.modal=null;render();toast('전차 미완료 안건을 이월했습니다.');return;
  }else return;
  if(!fields.title&&!fields.name){toast('이름을 입력하세요.');return;}
+ if(collection==='agendas'){await v34SaveAgenda('council',()=>xSave(collection,fields,old),r=>{ui.snapshot.agendas=old?xList('agendas').map(a=>a.id===r.id?r:a):[...xList('agendas'),r];},'안건을 저장했습니다.');return;}
  await xSaveAction(collection,fields,old,'저장했습니다.');
 });
 
@@ -1188,7 +1202,8 @@ function v3RecordModal(){
  if(kind==='grievance')content+=`<div class="form-grid">${v3Input('접수일','received_date',val('received_date',todaySeoul()),'date',true)}${v3Select('처리 우선순위','severity',val('severity','normal'),[['high','높음'],['normal','보통'],['low','낮음']])}</div>${v3Text('현안 요약 (개인 식별정보 제외)','notes',val('notes'))}${v3Text('검토 및 조치 결과','resolution',val('resolution'))}${v3Text('재발 방지 / 후속 점검','prevention',val('prevention'))}${v3Select('연결 자료','link',val('link'),[['','연결 안 함'],...v3Targets()])}<p class="small-note">승인된 협업 사용자가 공동으로 열람합니다. 개인 식별정보나 상세 상담 내용은 이 시스템에 등록하지 마세요.</p>`;
  if(kind==='document')content+=`${v3Input('문서 분류','category',old?.category||'참고자료')}${v3Input('승인된 저장소 주소 (HTTPS)','url',val('url'),'url',true)}${v3Select('연결 업무·회의·교섭','link',val('link'),[['','연결 안 함'],...v3Targets()])}${v3Input('문서 기준일','document_date',val('document_date'),'date')}${v3Text('참고 설명','notes',val('notes'))}<p class="small-note">파일 자체는 업로드하지 않습니다. 원본 저장소의 접근 권한은 별도로 유지하세요.</p>`;
  const del=old?button('삭제','v3-delete-record',`data-id="${k(old.id)}"`,'btn btn-danger-outline'):'';
- return xModal((old?'수정 · ':'등록 · ')+V3_KINDS[kind],'승인된 사용자와 공유되는 자료입니다.',`<form id="v3-record-form" class="modal-form" data-kind="${kind}">${content}<div class="modal-footer">${del}<span class="fill-space"></span>${button('취소','close-modal','','btn btn-outline')}<button class="btn btn-primary" type="submit">저장</button></div></form>`);
+ const imageField=v34AgendaRecordKind(kind)?v34ImageField('record',old?.id):'';
+ return xModal((old?'수정 · ':'등록 · ')+V3_KINDS[kind],'승인된 사용자와 공유되는 자료입니다.',`<form id="v3-record-form" class="modal-form" data-kind="${kind}">${content}${imageField}<div class="modal-footer">${del}<span class="fill-space"></span>${button('취소','close-modal','','btn btn-outline')}<button class="btn btn-primary" type="submit">저장</button></div></form>`);
 }
 function v3AllSchedule(){
  const out=[];const add=(type,id,title,date,status,category,sample=false,detail='')=>{if(date&&isValidDateText(date))out.push({type,id,title,date,status,category,sample,detail});};
@@ -1202,7 +1217,7 @@ function v3AllSchedule(){
 }
 function v3ScheduleRow(e){return `<div class="x-list-row"><div><strong>${esc(e.title)}</strong><p>${esc(dateLong(e.date))} · ${esc(e.detail)} · ${esc(e.category)} ${e.sample?tag('권장 예시','amber'):''}</p></div>${v3DeadlineTag(e.date,e.status)}${v3Status(e)}${button('상세','v3-open-linked',`data-link="${esc(e.type+':'+e.id)}"`,'btn btn-outline btn-sm')}</div>`;}
 function v3RecordRow(r){const p=r.payload||{};const logs=r.kind==='issue'?v3Rows('issue_log').filter(x=>x.payload?.issue_id===r.id).sort((a,b)=>String(b.payload?.round_date).localeCompare(String(a.payload?.round_date))):[];const desc=r.kind==='risk'?`${{legal:'법정기한',internal:'사내기한',agreement:'협약상 기한'}[p.deadline_type]||'관리기한'} · ${p.basis||'근거 미등록'}`:r.kind==='issue'?`${xGet('cases',p.case_id)?.title||'교섭 미연결'} · ${ {received:'요구 접수',review:'검토 중',discussion:'교섭 중',tentative:'잠정합의',agreed:'최종합의',withdrawn:'철회 / 종결'}[p.stage]||'단계 미지정'}`:r.kind==='compliance'?`${p.clause||'조항 미등록'} · ${p.department||'부서 미지정'}`:r.kind==='grievance'?`접수 ${p.received_date||'-'} · ${p.department||'부서 미지정'}`:p.link?v3TargetInfo(p.link):r.category;
- return `<article class="v3-record"><div class="x-list-row"><div><strong>${esc(r.title)}</strong><p>${r.kind==='issue'?v4SideTag(p.proposer):''} ${esc(desc||'')} ${p.severity==='high'?tag('높은 중요도','rose'):''} ${r.kind==='risk'&&p.verified_date?tag('근거 확인 '+p.verified_date,'blue'):''} ${r.due_date?' · '+esc(dateLong(r.due_date)):''} </p>${p.notes?`<small class="v3-preview">${esc(p.notes)}</small>`:''}</div>${r.kind==='document'?v3Link(p.url):v3DeadlineTag(r.due_date,r.status)}${r.kind!=='document'?v3Status(r):''}${button('편집','v3-edit-record',`data-id="${k(r.id)}"`,'btn btn-outline btn-sm')}</div>${p.link?v3LinkedButton(p.link):''}${r.kind==='risk'&&p.source_url?v3Link(p.source_url,'근거 확인'):''}${r.kind==='issue'?v4FlowHTML('record',r.id):''}${r.kind==='issue'?`<div class="v3-rounds"><div class="panel-top"><div><h3>회차별 기록 ${logs.length}건</h3></div>${button('＋ 회차 기록','v3-add-log',`data-id="${k(r.id)}"`,'btn btn-outline btn-sm')}</div>${logs.length?logs.map(l=>`<div class="v3-log"><div><b>${esc(l.payload.round||'회차')} · ${esc(l.payload.round_date||'-')} · ${esc(l.title)}</b><p>${esc(l.payload.resolution||l.payload.notes||'')}</p></div>${button('상세','v3-edit-record',`data-id="${k(l.id)}"`,'btn btn-outline btn-sm')}</div>`).join(''):'<p class="small-note">교섭 회차별 의견 및 변경사항을 등록하세요.</p>'}</div>`:''}</article>`;
+ return `<article class="v3-record"><div class="x-list-row"><div><strong>${esc(r.title)}</strong><p>${r.kind==='issue'?v4SideTag(p.proposer):''} ${esc(desc||'')} ${p.severity==='high'?tag('높은 중요도','rose'):''} ${r.kind==='risk'&&p.verified_date?tag('근거 확인 '+p.verified_date,'blue'):''} ${r.due_date?' · '+esc(dateLong(r.due_date)):''} </p>${p.notes?`<small class="v3-preview">${esc(p.notes)}</small>`:''}</div>${r.kind==='document'?v3Link(p.url):v3DeadlineTag(r.due_date,r.status)}${r.kind!=='document'?v3Status(r):''}${button('편집','v3-edit-record',`data-id="${k(r.id)}"`,'btn btn-outline btn-sm')}</div>${p.link?v3LinkedButton(p.link):''}${v34AgendaRecordKind(r.kind)?v34ImageBadge('record',r.id):''}${r.kind==='risk'&&p.source_url?v3Link(p.source_url,'근거 확인'):''}${r.kind==='issue'?v4FlowHTML('record',r.id):''}${r.kind==='issue'?`<div class="v3-rounds"><div class="panel-top"><div><h3>회차별 기록 ${logs.length}건</h3></div>${button('＋ 회차 기록','v3-add-log',`data-id="${k(r.id)}"`,'btn btn-outline btn-sm')}</div>${logs.length?logs.map(l=>`<div class="v3-log"><div><b>${esc(l.payload.round||'회차')} · ${esc(l.payload.round_date||'-')} · ${esc(l.title)}</b><p>${esc(l.payload.resolution||l.payload.notes||'')}</p></div>${button('상세','v3-edit-record',`data-id="${k(l.id)}"`,'btn btn-outline btn-sm')}</div>`).join(''):'<p class="small-note">교섭 회차별 의견 및 변경사항을 등록하세요.</p>'}</div>`:''}</article>`;
 }
 function v3RenderRecords(kind){
  const title=V3_KINDS[kind],desc={risk:'법정·협약·사내 기한을 구분하여 근거와 대응 조치를 기록합니다.',issue:'기존 단체교섭 건에 연결하여 요구안별 입장과 회차 기록을 관리합니다.',compliance:'조항별 이행기준, 점검 주기 및 결과를 관리합니다.',grievance:'현장 현안의 접수부터 검토·조치·재발 방지까지 관리합니다.',document:'승인된 원본 저장소 주소를 연결하여 자료를 빠르게 찾습니다.'}[kind];
@@ -1224,7 +1239,7 @@ function v3RenderReports(){const r=v3ReportData(),period=ui.v3ReportPeriod;retur
 // Standards-compliant uncompressed XLSX: no remote library, no formula interpolation.
 function v3DownloadBlob(filename,blob){const href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(href),1500);}
 const v3XML=s=>String(s??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
-function v3Zip(files){const enc=new TextEncoder(),parts=[],centrals=[];let offset=0,size=0;const crc=b=>{let c=~0;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (~c)>>>0;};for(const [name,content] of Object.entries(files)){const fn=enc.encode(name),d=enc.encode(content),c=crc(d),local=new Uint8Array(30+fn.length),lv=new DataView(local.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint32(14,c,true);lv.setUint32(18,d.length,true);lv.setUint32(22,d.length,true);lv.setUint16(26,fn.length,true);local.set(fn,30);parts.push(local,d);const central=new Uint8Array(46+fn.length),cv=new DataView(central.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,c,true);cv.setUint32(20,d.length,true);cv.setUint32(24,d.length,true);cv.setUint16(28,fn.length,true);cv.setUint32(42,offset,true);central.set(fn,46);centrals.push(central);offset+=local.length+d.length;size+=central.length;}const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,centrals.length,true);ev.setUint16(10,centrals.length,true);ev.setUint32(12,size,true);ev.setUint32(16,offset,true);return new Blob([...parts,...centrals,end],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+function v3Zip(files,mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'){const enc=new TextEncoder(),parts=[],centrals=[];let offset=0,size=0;const crc=b=>{let c=~0;for(const v of b){c^=v;for(let i=0;i<8;i++)c=(c>>>1)^((c&1)?0xedb88320:0);}return (~c)>>>0;};for(const [name,content] of Object.entries(files)){const fn=enc.encode(name),d=content instanceof Uint8Array?content:enc.encode(content),c=crc(d),local=new Uint8Array(30+fn.length),lv=new DataView(local.buffer);lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint32(14,c,true);lv.setUint32(18,d.length,true);lv.setUint32(22,d.length,true);lv.setUint16(26,fn.length,true);local.set(fn,30);parts.push(local,d);const central=new Uint8Array(46+fn.length),cv=new DataView(central.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint32(16,c,true);cv.setUint32(20,d.length,true);cv.setUint32(24,d.length,true);cv.setUint16(28,fn.length,true);cv.setUint32(42,offset,true);central.set(fn,46);centrals.push(central);offset+=local.length+d.length;size+=central.length;}const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,centrals.length,true);ev.setUint16(10,centrals.length,true);ev.setUint32(12,size,true);ev.setUint32(16,offset,true);return new Blob([...parts,...centrals,end],{type:mime});}
 function v3Xlsx(sheets){const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',names=Object.keys(sheets),files={};files['[Content_Types].xml']=xml+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${names.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`;files['_rels/.rels']=xml+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`;files['xl/workbook.xml']=xml+`<workbook xmlns="${ns}" xmlns:r="${rel}"><sheets>${names.map((n,i)=>`<sheet name="${v3XML(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`;files['xl/_rels/workbook.xml.rels']=xml+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${names.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${rel}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}</Relationships>`;for(let i=0;i<names.length;i++){const rows=sheets[names[i]];files[`xl/worksheets/sheet${i+1}.xml`]=xml+`<worksheet xmlns="${ns}"><cols><col min="1" max="1" width="48" customWidth="1"/><col min="2" max="8" width="22" customWidth="1"/></cols><sheetData>${rows.map((row,ri)=>`<row r="${ri+1}">${row.map((v,ci)=>{const ref=String.fromCharCode(65+ci)+(ri+1);return typeof v==='number'&&Number.isFinite(v)?`<c r="${ref}"><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${v3XML(v)}</t></is></c>`;}).join('')}</row>`).join('')}</sheetData></worksheet>`;}return v3Zip(files);}
 function v3ExportReport(){const r=v3ReportData(),rel=v3ReportRelations(r),header=['일정명','마감일','분류','상태','일정 구분','권장 예시'],rr=e=>[e.title,e.date,e.category,STATUS[e.status],e.detail,e.sample?'예시':'확정'];v3DownloadBlob(`LABOR-DESK-${r.from}-${r.to}.xlsx`,v3Xlsx({'실적 요약':[['기간',r.from,r.to],['집계일',todaySeoul()],['기준','마감일 기준 현재 상태'],['권장 예시',ui.v3ReportSamples?'포함':'제외'],['전체',r.rows.length],['완료',r.done.length],['완료율(%)',r.rate],['기한 초과',r.late.length],[],['분류','전체','완료','완료율(%)'],...r.cats.map(c=>[c.name,c.total,c.done,c.rate])],'전체 일정':[header,...r.rows.map(rr)],'미완료':[header,...r.rows.filter(e=>e.status!=='done').map(rr)],'다음 달 일정':[header,...r.next.map(rr)],'노사협의회':[['회의명','개최일','상태','안건','노측','사측','미완료'],...rel.meetings.map(m=>[m.name,m.date,m.status,m.total,m.labor,m.management,m.open])],'단체교섭':[['교섭명','단위','상태','차기 교섭','협약 만료','요구안','노측','사측','미결'],...rel.cases.map(c=>[c.name,c.level,c.status,c.next,c.expiry,c.issues,c.labor,c.management,c.open])]}));}
 // Menu layout: per-user server record. Pages remain available by direct navigation; menu hiding is not access control.
@@ -1253,7 +1268,7 @@ function v3RenderMenus(){if(!v3Ready)return v3Gate('');const list=v3MenuDraftEns
 function v3MenuChange(el){const list=v3MenuDraftEnsure(),row=el.closest('[data-node]'),n=list.find(x=>x.id===row?.dataset.node);if(!n)return;const field=el.dataset.menuField;if(field==='label'){n.label=el.value;return;}if(field==='hidden'){n.hidden=!el.checked;return;}if(field==='parent'){const old=n.parent;n.parent=el.value;const sub=v3Subtree(list,n.id);if(sub.has(n.parent)||[...sub].some(id=>v3Depth(list,id)>3)){n.parent=old;toast('순환 구조 또는 최대 계층 초과입니다.');}else{n.order=Math.max(0,...v3Children(list,n.parent).filter(x=>x!==n).map(x=>x.order))+10;}render();}}
 async function v3SaveMenu(){const list=v3MenuDraftEnsure();if(list.some(n=>!n.label.trim())){toast('메뉴명을 입력하세요.');return;}const clean=v3NormalizeMenu(list.map(n=>({...n,label:n.label.trim()}))),old=v3MenuRow();if((old?.id||null)!==v3MenuBaseId||(old?.version||0)!==v3MenuBaseVersion){toast('다른 기기에서 메뉴 구성이 변경되었습니다. 저장한 구성을 다시 불러오세요.');return;}const fields={title:'개인 메뉴 구성',category:'메뉴',status:'done',due_date:null,payload:{layout:clean}};if(!old)fields.kind='menu';await doMutation(()=>v3SaveRecord(fields,old),r=>{v3ApplyRecord(r,old);v3MenuDraft=null;v3MenuSelectPath(v3MenuItems(),ui.view,true);},'메뉴 구성을 저장했습니다.');}
 // Backup: fresh download; preview with missing/existing IDs; add only, never overwrite.
-function v3RenderBackup(){const b=v3Backup,available=Object.keys(V3_BACKUP_TABLES).filter(k=>Array.isArray(b?.data?.[k]));return v3Gate(`${pageTitle('백업 · 선택 복구','업무 자료를 JSON으로 보관하고 삭제되거나 누락된 자료만 선택 복구합니다.',button('전체 업무 백업 다운로드','v3-backup-download'))}<div class="x-grid-two"><section class="panel"><h3>백업 파일 검증 및 선택</h3><p class="setting-note">현재 서버에서 직접 조회한 모든 업무 자료를 백업합니다. 승인 사용자, 메뉴 설정, 변경 이력은 복구 대상에서 제외됩니다. 복구 시 동일 ID 또는 중복 고유값이 있으면 기존 자료를 유지합니다.</p><label class="form-field v3-section-title"><label>백업 JSON 파일 선택</label><input type="file" id="v3-backup-file" accept=".json,application/json"></label>${b?`<p class="x-summary-line">${esc(b.filename)} · ${esc(b.exported_at||'기준일 미상')}</p><p class="setting-note">파일 형식·ID 검증 통과. 아래는 현재 조회 데이터와 비교한 예상 복구 건수입니다. 실제 저장 시 제약조건을 다시 확인합니다.</p><div class="v3-scroll"><table class="v3-table"><thead><tr><th>선택</th><th>자료 유형</th><th>파일</th><th>누락</th><th>기존</th></tr></thead><tbody>${available.map(key=>{const rows=b.data[key],ids=new Set(xList(key).map(r=>r.id)),missing=rows.filter(r=>!ids.has(r.id)).length;return `<tr><td><input type="checkbox" data-backup-key="${key}" ${v3BackupSelected.has(key)?'checked':''} ${!missing?'disabled':''}></td><td>${V3_BACKUP_NAMES[key]}</td><td>${rows.length}</td><td>${missing}</td><td>${rows.length-missing}</td></tr>`;}).join('')}</tbody></table></div><div class="modal-footer">${button('누락 자료 미리보기','v3-backup-preview','','btn btn-outline')}<span class="fill-space"></span>${button('선택 자료 추가 복구','v3-backup-restore')}</div>`:''}</section><section class="panel"><h3>복구 원칙</h3><p class="setting-note">1. 기존 자료를 삭제하거나 덮어쓰지 않습니다.<br>2. 선택한 자료의 연결관계와 필수값을 검증합니다.<br>3. 서버에서는 하나의 트랜잭션으로 처리하며, 실패 시 전체 복구를 취소합니다.<br>4. 기존 기록과 다른 버전을 되돌리려면 변경 이력의 업무 복구 기능을 이용하세요.<br>5. 백업 파일은 회사가 승인한 위치에 보관하세요.</p><div class="settings-actions">${button('변경 이력으로 이동','nav','data-page="history"','btn btn-outline')}</div></section></div>`);}
+function v3RenderBackup(){const b=v3Backup,available=Object.keys(V3_BACKUP_TABLES).filter(k=>Array.isArray(b?.data?.[k]));return v3Gate(`${pageTitle('백업 · 선택 복구','업무 자료를 JSON으로 보관하고 삭제되거나 누락된 자료만 선택 복구합니다.',button('전체 업무 백업 다운로드','v3-backup-download')+button('캡처 이미지 ZIP 백업','v3-images-backup','','btn btn-outline'))}<div class="x-grid-two"><section class="panel"><h3>백업 파일 검증 및 선택</h3><p class="setting-note">현재 서버에서 직접 조회한 업무 기록을 JSON으로 백업합니다. 캡처 이미지 원본은 JSON에 포함되지 않으므로 오른쪽의 캡처 이미지 ZIP 백업도 별도로 내려받으세요. 승인 사용자, 메뉴 설정, 변경 이력은 복구 대상에서 제외됩니다. 복구 시 동일 ID 또는 중복 고유값이 있으면 기존 자료를 유지합니다.</p><label class="form-field v3-section-title"><label>백업 JSON 파일 선택</label><input type="file" id="v3-backup-file" accept=".json,application/json"></label>${b?`<p class="x-summary-line">${esc(b.filename)} · ${esc(b.exported_at||'기준일 미상')}</p><p class="setting-note">파일 형식·ID 검증 통과. 아래는 현재 조회 데이터와 비교한 예상 복구 건수입니다. 실제 저장 시 제약조건을 다시 확인합니다.</p><div class="v3-scroll"><table class="v3-table"><thead><tr><th>선택</th><th>자료 유형</th><th>파일</th><th>누락</th><th>기존</th></tr></thead><tbody>${available.map(key=>{const rows=b.data[key],ids=new Set(xList(key).map(r=>r.id)),missing=rows.filter(r=>!ids.has(r.id)).length;return `<tr><td><input type="checkbox" data-backup-key="${key}" ${v3BackupSelected.has(key)?'checked':''} ${!missing?'disabled':''}></td><td>${V3_BACKUP_NAMES[key]}</td><td>${rows.length}</td><td>${missing}</td><td>${rows.length-missing}</td></tr>`;}).join('')}</tbody></table></div><div class="modal-footer">${button('누락 자료 미리보기','v3-backup-preview','','btn btn-outline')}<span class="fill-space"></span>${button('선택 자료 추가 복구','v3-backup-restore')}</div>`:''}</section><section class="panel"><h3>복구 원칙</h3><p class="setting-note">1. 기존 자료를 삭제하거나 덮어쓰지 않습니다.<br>2. 선택한 자료의 연결관계와 필수값을 검증합니다.<br>3. 서버에서는 하나의 트랜잭션으로 처리하며, 실패 시 전체 복구를 취소합니다.<br>4. 기존 기록과 다른 버전을 되돌리려면 변경 이력의 업무 복구 기능을 이용하세요.<br>5. 캡처 이미지 ZIP은 별도 보관해야 합니다. ZIP 파일의 자동 복구는 지원하지 않으므로, 복구한 안건의 이미지 입력란에서 다시 붙여넣으세요.<br>6. 백업 파일은 회사가 승인한 위치에 보관하세요.</p><div class="settings-actions">${button('변경 이력으로 이동','nav','data-page="history"','btn btn-outline')}</div></section></div>`);}
 const V3_BACKUP_FIELDS={templates:['id','title','category','description'],steps:['id','template_id','title','description','offset_days','sort_order'],rules:['id','title','description','category','kind','template_id','frequency','anchor_month','anchor_day','start_year','end_year','business_day_mode','priority','is_active'],runs:['id','template_id','title','target_date','status','recurrence_rule_id','recurrence_occurrence'],tasks:['id','run_id','template_step_id','title','description','category','due_date','status','priority','is_sample','recurrence_rule_id','recurrence_occurrence'],holidays:['id','off_date','name','note','source_url','verified','is_active'],meetings:['id','title','meeting_date','meeting_type','status','run_id','notes'],cases:['id','title','level','union_name','status','expiry_date','next_meeting_date','notes'],agendas:['id','meeting_id','title','proposer','details','resolution','status','due_date','origin_agenda_id'],events:['id','case_id','title','event_date','event_type','status','notes'],records:['id','kind','title','category','status','due_date','payload'],progress:['id','council_agenda_id','record_agenda_id','title','progress_date','notes']};
 const V3_UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const V3_DEFAULTS={description:'',category:'노사관리',notes:'',note:'',source_url:'',verified:false,is_active:true,priority:'normal',is_sample:false,status:'todo',proposer:'공통',details:'',resolution:'',payload:{}};
@@ -1293,7 +1308,7 @@ function v4AgendaRows(){return [
  ...v3Rows('general_agenda').map(r=>({type:'record',id:r.id,title:r.title,proposer:v4Party(r.payload?.proposer),category:V4_TYPES.includes(r.payload?.agenda_type)?r.payload.agenda_type:'기타',source:r.category||'기타 안건',status:STATUS[r.status]||r.status,date:r.due_date,details:r.payload?.details,resolution:r.payload?.resolution}))
  ];}
 function v4RenderAgendaHub(){if(!v4Ready)return v3Gate(`<section class="panel x-install"><h2>안건 진행 플로우 SQL 적용 필요</h2><p>Supabase에서 06_council_agenda_flow.sql을 실행한 후 새로고침하세요.</p><p class="small-note">${esc(v4Error)}</p></section>`);const all=v4AgendaRows(),rows=all.filter(r=>(ui.v4HubSide==='all'||r.proposer===ui.v4HubSide)&&(ui.v4HubType==='all'||r.category===ui.v4HubType)&&(!ui.v4HubSearch||`${r.title} ${r.source} ${r.details||''}`.toLowerCase().includes(ui.v4HubSearch.toLowerCase()))).sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999'))||a.title.localeCompare(b.title,'ko'));
- return v3Gate(`${pageTitle('안건 통합 관리','노측·사측 제시 안건과 회의·교섭 안건을 한곳에서 관리하고 단계별 진행 이력을 확인합니다.',`${button('기타 안건 등록','v3-add-record','data-kind="general_agenda"')}${button('노사협의회 안건','nav','data-page="council"','btn btn-outline')}${button('교섭 요구안','nav','data-page="issues"','btn btn-outline')}`)}<section class="metrics">${summaryCard('전체 안건',all.length+'건','모든 회의·교섭')}${summaryCard('노측 안건',all.filter(r=>r.proposer==='노측').length+'건','제안 주체')}${summaryCard('사측 안건',all.filter(r=>r.proposer==='사측').length+'건','제안 주체')}${summaryCard('진행 기록',xList('progress').length+'건','단계별 기록')}</section><section class="panel">${v4SideToolbar('hub',all)}<div class="toolbar v3-toolbar"><label class="search-field"><span>⌕</span><input id="v4-hub-query" type="search" placeholder="안건명·내용 검색" value="${esc(ui.v4HubSearch)}"></label><select id="v4-hub-type">${[['all','모든 안건 구분'],...V4_TYPES.map(t=>[t,t])].map(([v,l])=>`<option value="${v}" ${ui.v4HubType===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="list-count">조회 ${rows.length}건</div>${rows.map(r=>`<article class="v4-agenda-card"><div class="x-list-row"><div><strong>${esc(r.title)}</strong><p>${v4SideTag(r.proposer)} ${tag(r.category,'blue')} · ${esc(r.source)} · ${esc(r.status||'미진행')} ${r.date?' · '+esc(dateLong(r.date)):''}</p>${r.details?`<small class="v3-preview">${esc(r.details)}</small>`:''}${r.resolution?`<small>조치: ${esc(r.resolution)}</small>`:''}</div>${button('안건 열기','v4-open-agenda',`data-source="${r.type}" data-id="${k(r.id)}"`,'btn btn-outline btn-sm')}</div>${v4FlowHTML(r.type,r.id)}</article>`).join('')||'<div class="empty-state small"><strong>조건에 맞는 안건이 없습니다.</strong></div>'}</section>`);}
+ return v3Gate(`${pageTitle('안건 통합 관리','노측·사측 제시 안건과 회의·교섭 안건을 한곳에서 관리하고 단계별 진행 이력을 확인합니다.',`${button('기타 안건 등록','v3-add-record','data-kind="general_agenda"')}${button('노사협의회 안건','nav','data-page="council"','btn btn-outline')}${button('교섭 요구안','nav','data-page="issues"','btn btn-outline')}`)}<section class="metrics">${summaryCard('전체 안건',all.length+'건','모든 회의·교섭')}${summaryCard('노측 안건',all.filter(r=>r.proposer==='노측').length+'건','제안 주체')}${summaryCard('사측 안건',all.filter(r=>r.proposer==='사측').length+'건','제안 주체')}${summaryCard('진행 기록',xList('progress').length+'건','단계별 기록')}</section><section class="panel">${v4SideToolbar('hub',all)}<div class="toolbar v3-toolbar"><label class="search-field"><span>⌕</span><input id="v4-hub-query" type="search" placeholder="안건명·내용 검색" value="${esc(ui.v4HubSearch)}"></label><select id="v4-hub-type">${[['all','모든 안건 구분'],...V4_TYPES.map(t=>[t,t])].map(([v,l])=>`<option value="${v}" ${ui.v4HubType===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="list-count">조회 ${rows.length}건</div>${rows.map(r=>`<article class="v4-agenda-card"><div class="x-list-row"><div><strong>${esc(r.title)}</strong><p>${v4SideTag(r.proposer)} ${tag(r.category,'blue')} · ${esc(r.source)} · ${esc(r.status||'미진행')} ${r.date?' · '+esc(dateLong(r.date)):''}</p>${r.details?`<small class="v3-preview">${esc(r.details)}</small>`:''}${r.resolution?`<small>조치: ${esc(r.resolution)}</small>`:''}${v34ImageBadge(r.type,r.id)}</div>${button('안건 열기','v4-open-agenda',`data-source="${r.type}" data-id="${k(r.id)}"`,'btn btn-outline btn-sm')}</div>${v4FlowHTML(r.type,r.id)}</article>`).join('')||'<div class="empty-state small"><strong>조건에 맞는 안건이 없습니다.</strong></div>'}</section>`);}
 function v4ProgressModal(){const old=(ui.snapshot?.progress||[]).find(x=>x.id===ui.modal?.id),src=ui.modal.source|| (old?.council_agenda_id?'council':'record'),ref=ui.modal.parent||old?.council_agenda_id||old?.record_agenda_id,agenda=src==='council'?xGet('agendas',ref):v3Get(ref);if(!agenda)return xModal('진행 단계','',`<p>연결된 안건을 찾을 수 없습니다.</p>`);return xModal(old?'진행 단계 수정':'진행 단계 추가',`대상 안건: ${agenda.title}`,`<form id="v4-progress-form" class="modal-form"><div class="form-grid">${xFormField('진행 상태명','title',old?.title||'','text','required maxlength="160"')}${xFormField('진행일','progress_date',old?.progress_date||todaySeoul(),'date','required')}</div>${xTextField('진행 내용 / 검토 결과','notes',old?.notes||'',4)}<p class="small-note">진행 단계는 날짜순으로 표시됩니다. 기존 안건의 상태를 자동 변경하지 않으며, 이전 단계도 수정·삭제할 수 있습니다.</p><div class="modal-footer"><span class="fill-space"></span><button type="button" class="btn btn-outline" data-action="close-modal">취소</button><button class="btn btn-primary" type="submit">${old?'변경 저장':'단계 등록'}</button></div></form>`);}
 async function v4SaveFlow(fields,old){if(!isCloud)return demoMutation(d=>{d.progress=d.progress||[];if(old){const r=d.progress.find(x=>x.id===old.id);if(!r||r.version!==old.version)throw new Error('다른 수정이 있습니다. 새로고침하세요.');Object.assign(r,fields,{version:r.version+1,updated_at:new Date().toISOString()});return clone(r);}const r={...fields,id:crypto.randomUUID(),version:1,created_at:new Date().toISOString(),updated_at:new Date().toISOString()};d.progress.push(r);return clone(r);});return old?updateOne('labor_agenda_progress',old.id,fields,old.version):createOne('labor_agenda_progress',fields);}
 async function v4DeleteFlow(old){if(!isCloud)return demoMutation(d=>{if(!d.progress.some(x=>x.id===old.id&&x.version===old.version))throw new Error('다른 수정이 있습니다.');d.progress=d.progress.filter(x=>x.id!==old.id);});return deleteOne('labor_agenda_progress',old.id,old.version);}
@@ -1324,7 +1339,7 @@ app.addEventListener('click',async event=>{
  if(act==='v3-add-record'){ui.modal={type:'v3-record',kind:el.dataset.kind};render();return;}
  if(act==='v3-edit-record'){const r=v3Get(id);if(!r||r.kind==='menu'){toast('관리자료를 찾을 수 없습니다.');return;}ui.modal={type:'v3-record',kind:r.kind,id};render();return;}
  if(act==='v3-add-log'){ui.modal={type:'v3-record',kind:'issue_log',parent:id};render();return;}
- if(act==='v3-delete-record'){const old=v3Get(id);if(!old||old.kind==='menu')return;if(old.kind==='issue'&&v3Rows('issue_log').some(r=>r.payload?.issue_id===id)){toast('회차 기록을 먼저 정리하세요. 기록은 자동 삭제하지 않습니다.');return;}if(!confirm(`'${old.title}' 자료를 삭제할까요?`))return;await doMutation(()=>v3RemoveRecord(old),()=>{ui.snapshot.records=v3Rows().filter(r=>r.id!==id);ui.snapshot.progress=xList('progress').filter(r=>r.record_agenda_id!==id);ui.modal=null;},'자료를 삭제했습니다.');return;}
+ if(act==='v3-delete-record'){const old=v3Get(id);if(!old||old.kind==='menu')return;if(old.kind==='issue'&&v3Rows('issue_log').some(r=>r.payload?.issue_id===id)){toast('회차 기록을 먼저 정리하세요. 기록은 자동 삭제하지 않습니다.');return;}if(!confirm(`'${old.title}' 자료를 삭제할까요?`))return;const capture=v34FindImage('record',id);await doMutation(()=>v3RemoveRecord(old),()=>{ui.snapshot.records=v3Rows().filter(r=>r.id!==id);ui.snapshot.progress=xList('progress').filter(r=>r.record_agenda_id!==id);v34ForgetImages([{source_type:'record',source_id:id}]);ui.modal=null;v34RemoveOrphanBlobs(capture?[capture]:[]);},'자료를 삭제했습니다.');return;}
  if(act==='v3-open-linked'){v3OpenLinked(el.dataset.link);return;}
  if(act==='v3-year-prev'||act==='v3-year-next'){ui.v3Year=Math.max(2025,Math.min(2045,ui.v3Year+(act==='v3-year-prev'?-1:1)));render();return;}
  if(act==='v3-road-month'){ui.month=`${ui.v3Year}-${el.dataset.month}`;navigate('calendar',true);return;}
@@ -1337,6 +1352,7 @@ app.addEventListener('click',async event=>{
  if(act==='v3-menu-cancel'){v3MenuDraft=null;v3MenuDraftEnsure();render();return;}
  if(act==='v3-menu-save'){await v3SaveMenu();return;}
  if(act==='v3-backup-download'){await v3DownloadBackup();return;}
+ if(act==='v3-images-backup'){await v34DownloadImages();return;}
  if(act==='v3-backup-preview'){ui.modal={type:'v3-backup-preview'};render();return;}
  if(act==='v3-backup-restore'){await v3RestoreBackup();return;}
  if(act==='v3-health-run'){if(ui.busy)return;loading(true);try{ui.snapshot=await getSnapshot({force:true});ui.v3HealthResult=v3Health();ui.v3HealthAt=new Date().toLocaleString('ko-KR');render();toast('점검을 완료했습니다.');}catch(e){toast('점검 실패: '+e.message);}finally{loading(false);}return;}
@@ -1358,11 +1374,154 @@ app.addEventListener('submit',async event=>{
  if(kind==='issue_log'&&(!v3Rows('issue').some(x=>x.id===p.issue_id)||!p.round_date)){toast('요구안과 교섭일을 선택하세요.');return;}
  if(p.link&&v3TargetInfo(p.link)==='연결 대상 없음'){toast('연결 대상을 다시 확인하세요.');return;}
  if(kind==='document'||kind==='issue_log'){fields.status='done';fields.due_date=null;}
+ if(v34AgendaRecordKind(kind)){await v34SaveAgenda('record',()=>v3SaveRecord(fields,old),r=>{ui.snapshot.records=old?v3Rows().map(a=>a.id===r.id?r:a):[...v3Rows(),r];},'안건을 저장했습니다.');return;}
  await doMutation(()=>v3SaveRecord(fields,old),r=>v3ApplyRecord(r,old),'관리자료를 저장했습니다.');
 });
 app.addEventListener('input',event=>{const el=event.target;if(el.matches('[data-menu-field="label"]')){v3MenuChange(el);return;}if(el.id==='v3-record-query'){const pos=el.selectionStart;ui.v3RecordQuery=el.value;render();const newEl=document.getElementById('v3-record-query');newEl?.focus();try{newEl?.setSelectionRange(pos,pos);}catch{}}});
 app.addEventListener('change',async event=>{const el=event.target;if(el.dataset.menuField&&el.dataset.menuField!=='label'){v3MenuChange(el);return;}if(el.dataset.backupKey){if(el.checked)v3BackupSelected.add(el.dataset.backupKey);else v3BackupSelected.delete(el.dataset.backupKey);return;}if(el.id==='v3-backup-file'){await v3ReadBackup(el.files?.[0]);return;}const map={'v4-issue-side':'v4IssueSide','v3-record-status':'v3RecordStatus','v3-issue-case':'v3IssueCase','v3-report-period':'v3ReportPeriod','v3-report-month':'v3ReportMonth','v3-report-quarter':'v3ReportQuarter','v3-report-year':'v3Year','v3-report-samples':'v3ReportSamples'};if(!map[el.id])return;if(el.id==='v3-report-year'){if(!Number.isInteger(Number(el.value))||Number(el.value)<2025||Number(el.value)>2045){toast('연도를 2025~2045 범위에서 선택하세요.');render();return;}ui.v3Year=Number(el.value);}else if(el.id==='v3-report-quarter')ui.v3ReportQuarter=Number(el.value);else if(el.id==='v3-report-samples')ui.v3ReportSamples=el.checked;else if(el.id==='v3-report-month'){if(!/^\d{4}-\d{2}$/.test(el.value)){render();return;}ui.v3ReportMonth=el.value;ui.v3Year=Number(el.value.slice(0,4));}else ui[map[el.id]]=el.value;render();});
 
+
+/* LABOR DESK 3.4 — one screenshot (clipboard paste) per council, bargaining, or other agenda. */
+const V34_BUCKET='labor-agenda-captures',V34_MAX_BYTES=2097152;
+let v34Ready=!isCloud,v34Error='',v34ActiveModal=null;
+function v34AgendaRecordKind(kind){return kind==='issue'||kind==='general_agenda';}
+function v34FindImage(source,id){return (ui.snapshot?.images||[]).find(x=>x.source_type===source&&String(x.source_id)===String(id));}
+function v34ImageBadge(source,id){return v34FindImage(source,id)?'<span class="v34-capture-indicator">캡처 이미지 1장</span>':'';}
+function v34ImageField(source,id){
+ const installed=v34Ready||!isCloud,existing=!!id&&!!v34FindImage(source,id);
+ return `<section class="v34-capture" data-v34-capture data-source="${source}">
+ <strong>캡처 이미지 (최대 1장 · 선택)</strong>
+ <p class="v34-hint">화면을 캡처한 후 아래 영역을 누르고 <b>Ctrl+V</b> (Mac은 <b>⌘V</b>)로 붙여넣으세요. 이미지를 다시 붙이면 기존 1장을 교체합니다. 캡처가 없는 안건도 등록할 수 있습니다.</p>
+ ${installed?`<textarea class="v34-paste-target" data-v34-paste placeholder="여기를 클릭한 뒤 캡처 이미지를 붙여넣으세요. 일반 문자는 입력하지 않아도 됩니다." aria-label="캡처 이미지 붙여넣기"></textarea>
+ <div class="v34-capture-actions">${button('클립보드 이미지 가져오기','v34-clipboard','','btn btn-outline btn-sm')}${button('이미지 제거','v34-remove','','btn btn-danger-outline btn-sm')}<span class="v34-preview-status" data-v34-status>${existing?'저장된 이미지를 불러오는 중입니다.':'아직 붙여넣은 이미지가 없습니다.'}</span></div>
+ <div class="v34-preview-wrap" data-v34-preview-wrap hidden><img class="v34-preview" data-v34-preview alt="안건에 붙여넣은 캡처 이미지"></div>
+ <p class="v34-hint">PNG·JPG 등 캡처 이미지는 WebP로 변환해 비공개 저장됩니다. 용량은 최대 2MB이며, 열람할 때만 불러옵니다. 공유 가능한 업무 화면만 붙여넣으세요.</p>`:
+ `<p class="x-warning">캡처 기능을 사용하려면 Supabase에서 09_agenda_capture.sql을 먼저 실행해야 합니다. 기존 안건 내용 저장은 계속 가능합니다. ${esc(v34Error)}</p>`}
+ </section>`;
+}
+function v34DraftSource(modal){if(!modal)return null;if(modal.type==='x-agenda')return 'council';if(modal.type==='v3-record'&&v34AgendaRecordKind(modal.kind))return 'record';return null;}
+function v34ReleaseDraft(modal){const draft=modal?.v34Draft;if(draft?.previewUrl&&draft.previewUrl.startsWith('blob:'))URL.revokeObjectURL(draft.previewUrl);if(draft)draft.previewUrl=null;}
+function v34ShowPreview(draft){const wrap=app.querySelector('[data-v34-preview-wrap]'),image=app.querySelector('[data-v34-preview]'),status=app.querySelector('[data-v34-status]');if(!wrap||!image||!status)return;
+ if(draft?.remove){wrap.hidden=true;image.removeAttribute('src');status.textContent='이미지를 제거하도록 표시했습니다. 저장하면 반영됩니다.';return;}
+ if(draft?.previewUrl){image.src=draft.previewUrl;wrap.hidden=false;status.textContent=draft.blob?`새 캡처 1장 (${Math.ceil(draft.blob.size/1024)} KB) · 저장 전`:'저장된 캡처 1장';return;}
+ wrap.hidden=true;image.removeAttribute('src');status.textContent=draft?.loading?'저장된 이미지를 불러오는 중입니다.':'붙여넣은 이미지가 없습니다.';
+}
+function v34AfterRender(){
+ if(v34ActiveModal!==ui.modal){v34ReleaseDraft(v34ActiveModal);v34ActiveModal=ui.modal;}
+ const source=v34DraftSource(ui.modal),zone=app.querySelector('[data-v34-capture]');if(!source||!zone||!v34Ready)return;
+ const modal=ui.modal,id=modal.id||null;
+ const draft=modal.v34Draft||(modal.v34Draft={source,previewUrl:null,blob:null,remove:false,loading:false});
+ v34ShowPreview(draft);
+ if(!id||draft.blob||draft.remove||draft.previewUrl||draft.loading)return;
+ const meta=v34FindImage(source,id);if(!meta)return;
+ draft.loading=true;v34ShowPreview(draft);
+ (async()=>{let url=null;try{
+   if(!isCloud){if(!meta.image_data)return;url=meta.image_data;}
+   else{const blob=await v34Storage('GET',meta.storage_path);url=URL.createObjectURL(blob);}
+   if(ui.modal!==modal||modal.v34Draft!==draft||draft.blob||draft.remove){if(url?.startsWith('blob:'))URL.revokeObjectURL(url);return;}
+   draft.previewUrl=url;
+  }catch(e){if(ui.modal===modal){const s=app.querySelector('[data-v34-status]');if(s)s.textContent='이미지를 불러오지 못했습니다: '+e.message;}}
+  finally{draft.loading=false;if(ui.modal===modal&&draft.previewUrl)v34ShowPreview(draft);}
+ })();
+}
+async function v34ImageToBlob(file){
+ if(!file||!/^image\/(png|jpeg|webp|bmp)$/.test(file.type))throw new Error('PNG·JPG·WebP 캡처 이미지만 붙여넣을 수 있습니다.');
+ if(file.size>25*1024*1024)throw new Error('원본 이미지가 25MB를 초과합니다. 더 작은 화면을 캡처해 주세요.');
+ const initial=URL.createObjectURL(file);let image;
+ try{image=await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(new Error('캡처 이미지 형식을 읽지 못했습니다.'));im.src=initial;});}
+ finally{URL.revokeObjectURL(initial);}
+ const limit=2400,ratio=Math.min(1,limit/Math.max(image.naturalWidth,image.naturalHeight)),width=Math.max(1,Math.round(image.naturalWidth*ratio)),height=Math.max(1,Math.round(image.naturalHeight*ratio));
+ const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;const ctx=canvas.getContext('2d');if(!ctx)throw new Error('이미지 변환을 사용할 수 없는 브라우저입니다.');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);ctx.drawImage(image,0,0,width,height);
+ for(const quality of [.96,.9,.82,.72,.62]){const out=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',quality));if(out?.type==='image/webp'&&out.size<=V34_MAX_BYTES)return out;}
+ throw new Error('이미지 크기를 2MB 이하로 줄일 수 없습니다. 캡처 범위를 줄여 주세요.');
+}
+async function v34StageFile(file){const modal=ui.modal,source=v34DraftSource(modal);if(!modal||!source||!v34Ready||ui.busy)return;
+ loading(true);try{const blob=await v34ImageToBlob(file);if(ui.modal!==modal)return;
+ const draft=modal.v34Draft||(modal.v34Draft={source,blob:null,previewUrl:null,remove:false});
+ if(draft.previewUrl?.startsWith('blob:'))URL.revokeObjectURL(draft.previewUrl);
+ draft.blob=blob;draft.remove=false;draft.previewUrl=URL.createObjectURL(blob);draft.loading=false;v34ShowPreview(draft);toast('캡처 이미지 1장을 붙여넣었습니다. 안건 저장 버튼을 누르면 함께 저장됩니다.');
+ }catch(e){toast('이미지 붙여넣기 실패: '+e.message);}finally{loading(false);}
+}
+async function v34Storage(method,path,blob=null){if(!isCloud)throw new Error('클라우드 연결이 필요합니다.');await keepSession();
+ const url=`${CLOUD_URL}/storage/v1/object/${method==='GET'?'authenticated/':''}${V34_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
+ const headers={'apikey':CLOUD_KEY,Authorization:`Bearer ${session.access_token}`};if(blob)headers['Content-Type']='image/webp';
+ let res;try{stats.calls++;v3TrafficAdd('calls',1);res=await fetch(url,{method,headers,body:blob||undefined,cache:'no-store',signal:controller.signal});}
+ catch(e){throw new Error(e.name==='AbortError'?'이미지 서버 응답 시간이 초과되었습니다.':'이미지 서버에 연결할 수 없습니다.');}finally{clearTimeout(timer);}
+ if(!res.ok){let desc='';try{const r=await res.json();desc=r.message||r.error||r.statusCode||'';}catch{}throw new Error(`이미지 저장소 오류 (${res.status}) ${desc}`);}
+ if(method==='GET')return res.blob();return true;
+}
+async function v34BlobToDataUrl(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('이미지를 읽지 못했습니다.'));reader.readAsDataURL(blob);});}
+function v34StoreMeta(meta){const list=ui.snapshot.images||(ui.snapshot.images=[]),i=list.findIndex(x=>x.source_type===meta.source_type&&String(x.source_id)===String(meta.source_id));if(i>=0)list[i]=meta;else list.push(meta);}
+function v34ForgetImages(rows){const dead=new Set(rows.map(x=>x.source_type+'|'+x.source_id));ui.snapshot.images=(ui.snapshot.images||[]).filter(x=>!dead.has(x.source_type+'|'+x.source_id));}
+async function v34CommitImage(source,id,draft){if(!draft||(draft.blob===null&&!draft.remove))return;
+ const meta=v34FindImage(source,id);
+ if(!isCloud){const newData=draft.remove?null:await v34BlobToDataUrl(draft.blob);const result=await demoMutation(d=>{d.images=d.images||[];d.images=d.images.filter(x=>!(x.source_type===source&&x.source_id===id));if(newData)d.images.push({source_type:source,source_id:id,storage_path:`${source}/${id}/demo.webp`,mime_type:'image/webp',size_bytes:draft.blob.size,version:(meta?.version||0)+1,updated_at:new Date().toISOString(),image_data:newData});return d.images.find(x=>x.source_type===source&&x.source_id===id)||null;});if(result)v34StoreMeta(result);else v34ForgetImages([{source_type:source,source_id:id}]);draft.blob=null;draft.remove=false;return;}
+ if(draft.remove){if(meta){const rows=await request(`/rest/v1/labor_agenda_images?source_type=eq.${enc(source)}&source_id=eq.${enc(id)}&version=eq.${enc(meta.version)}`,{method:'DELETE',prefer:'return=representation'});if(!rows?.length)throw new Error('다른 사용자가 먼저 이미지를 변경했습니다. 새로고침하세요.');v34ForgetImages([meta]);try{await v34Storage('DELETE',meta.storage_path);}catch(e){console.warn('Deleted metadata; storage cleanup requires review:',e.message);}}
+  draft.remove=false;return;}
+ const path=`${source}/${id}/${crypto.randomUUID()}.webp`;
+ await v34Storage('POST',path,draft.blob);let saved;
+ try{
+  const fields={storage_path:path,mime_type:'image/webp',size_bytes:draft.blob.size};
+  if(meta){const rows=await request(`/rest/v1/labor_agenda_images?source_type=eq.${enc(source)}&source_id=eq.${enc(id)}&version=eq.${enc(meta.version)}`,{method:'PATCH',body:fields,prefer:'return=representation'});if(!rows?.length)throw new Error('다른 사용자가 먼저 이미지를 변경했습니다. 새로고침하세요.');saved=rows[0];}
+  else saved=await createOne('labor_agenda_images',{source_type:source,source_id:id,...fields});
+  if(!saved?.source_id)throw new Error('이미지 저장 결과를 확인하지 못했습니다.');
+ }catch(e){try{await v34Storage('DELETE',path);}catch{}throw e;}
+ v34StoreMeta(saved);draft.blob=null;draft.remove=false;
+ if(meta?.storage_path&&meta.storage_path!==path){try{await v34Storage('DELETE',meta.storage_path);}catch(e){console.warn('Old screenshot cleanup requires review:',e.message);}}
+}
+async function v34SaveAgenda(source,saveRecord,applyRecord,success){if(ui.busy)return;
+ const modal=ui.modal,draft=modal?.v34Draft;loading(true);let recordSaved=false;
+ try{const record=await saveRecord();if(!record?.id)throw new Error('안건 저장 결과를 확인하지 못했습니다.');applyRecord(record);recordSaved=true;
+ if(ui.modal===modal)ui.modal.id=record.id;
+ if(draft&&(draft.blob||draft.remove)){if(!v34Ready)throw new Error('09_agenda_capture.sql을 먼저 실행하세요.');await v34CommitImage(source,record.id,draft);}
+ ui.snapshot.revision=null;saveLocal();ui.modal=null;render();toast(success);
+ }catch(e){if(recordSaved){ui.snapshot.revision=null;saveLocal();render();toast('안건 내용은 저장됐지만 캡처 이미지 저장에 실패했습니다. 이미지를 확인하고 다시 저장해 주세요: '+e.message);}else toast('저장 실패: '+e.message);}
+ finally{loading(false);}
+}
+async function v34DownloadImages(){
+ if(ui.busy)return;
+ const rows=(ui.snapshot?.images||[]).filter(r=>r?.storage_path&&['council','record'].includes(r.source_type));
+ if(!v34Ready){toast('캡처 이미지 저장소 연결을 확인하세요.');return;}
+ if(!rows.length){toast('백업할 캡처 이미지가 없습니다.');return;}
+ if(rows.length>250){toast('캡처가 250장을 초과했습니다. 관리자가 Supabase Storage에서 분할 백업해야 합니다.');return;}
+ loading(true);
+ try{
+  const files={'README.txt':'LABOR DESK 3.4 캡처 이미지 별도 백업\n이 ZIP은 안건별 이미지 원본을 포함합니다.\n일반 업무 JSON 백업에는 이미지가 포함되지 않습니다.\n안건을 복구한 뒤에는 해당 안건의 캡처 입력란에서 이미지를 다시 붙여넣어야 합니다.\n이미지는 별도 관리하고 접근 권한을 제한하세요.\n'};
+  const manifest=[],start=isCloud?await syncRevision():null;
+  if(isCloud&&start==null)throw new Error('서버 연결을 확인하지 못했습니다.');
+  let total=0;
+  for(const meta of rows){
+   let bytes;
+   if(isCloud){const blob=await v34Storage('GET',meta.storage_path);bytes=new Uint8Array(await blob.arrayBuffer());}
+   else{const raw=(meta.image_data||'').split(',')[1];if(!raw)throw new Error('체험 이미지가 누락되었습니다.');bytes=Uint8Array.from(atob(raw),c=>c.charCodeAt(0));}
+   total+=bytes.length;if(total>80*1024*1024)throw new Error('캡처 이미지 총용량이 80MB를 초과합니다. Supabase Storage에서 분할 백업하세요.');
+   const name=`captures/${meta.source_type}/${meta.source_id}.webp`;
+   files[name]=bytes;
+   manifest.push({source_type:meta.source_type,source_id:meta.source_id,filename:name,size_bytes:bytes.length});
+  }
+  if(isCloud){const end=await syncRevision();if(String(start)!==String(end))throw new Error('백업 도중 자료가 변경되었습니다. 다시 실행해 주세요.');}
+  files['manifest.json']=JSON.stringify({format:'LABOR_DESK_CAPTURES_BACKUP',version:1,exported_at:new Date().toISOString(),images:manifest},null,2);
+  const output=v3Zip(files,'application/zip');v3DownloadBlob(`LABOR-DESK-3.4-captures-${todaySeoul()}.zip`,output);
+  toast(`캡처 이미지 ${manifest.length}장의 ZIP 백업을 다운로드했습니다.`);
+ }catch(e){toast('캡처 백업 실패: '+e.message);}finally{loading(false);}
+}
+async function v34RemoveOrphanBlobs(rows){if(!isCloud)return;for(const row of rows){try{await v34Storage('DELETE',row.storage_path);}catch(e){console.warn('Screenshot cleanup requires review:',e.message);}}}
+app.addEventListener('paste',event=>{
+ const source=v34DraftSource(ui.modal);if(!source||!event.target.closest('form')||!v34Ready)return;
+ const items=[...(event.clipboardData?.items||[])];const item=items.find(x=>x.kind==='file'&&x.type.startsWith('image/'));
+ if(!item)return;event.preventDefault();const file=item.getAsFile();if(file)v34StageFile(file);
+});
+app.addEventListener('click',async event=>{
+ const el=event.target.closest('[data-action]');if(!el)return;
+ if(el.dataset.action==='v34-remove'){const modal=ui.modal,source=v34DraftSource(modal);if(!modal||!source||ui.busy)return;const draft=modal.v34Draft||(modal.v34Draft={source,blob:null,previewUrl:null,remove:false});const hadSaved=!!v34FindImage(source,modal.id);
+  if(draft.previewUrl?.startsWith('blob:'))URL.revokeObjectURL(draft.previewUrl);
+  draft.previewUrl=null;draft.blob=null;draft.remove=hadSaved;v34ShowPreview(draft);toast(hadSaved?'안건을 저장하면 기존 캡처 이미지가 삭제됩니다.':'붙여넣은 캡처 이미지를 지웠습니다.');return;}
+ if(el.dataset.action==='v34-clipboard'){
+  if(!navigator.clipboard?.read){toast('이 브라우저는 클립보드 이미지 읽기를 지원하지 않습니다. 붙여넣기 영역에서 Ctrl+V 또는 ⌘V를 사용하세요.');return;}
+  try{const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>t.startsWith('image/'));if(type){await v34StageFile(await item.getType(type));return;}}toast('클립보드에서 캡처 이미지를 찾지 못했습니다.');}
+  catch(e){toast('클립보드 접근이 허용되지 않았습니다. 붙여넣기 영역에서 Ctrl+V 또는 ⌘V를 사용하세요.');}return;}
+});
 
 (async()=>{
  try{
